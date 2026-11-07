@@ -1,19 +1,11 @@
-"""Lab 1.1 - A simple RESTful API for a "Users" resource.
-
-Data is kept in memory: `users` is a plain list of dictionaries, each with
-an `id`, `name` and `email`. Everything is lost when the server restarts.
-"""
-
 from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
-# In-memory storage (no database yet).
 users = []
 
 
 def find_user(user_id):
-    """Return the user dict with the given id, or None."""
     return next((u for u in users if u["id"] == user_id), None)
 
 
@@ -83,8 +75,6 @@ def update_user(user_id):
         if not is_valid_email(data["email"]):
             return error("'email' must be a valid email address", 400)
 
-    # Validate everything first, then apply, so a bad field never leaves a
-    # half-updated user behind.
     if "name" in data:
         user["name"] = data["name"].strip()
     if "email" in data:
@@ -113,5 +103,4 @@ def method_not_allowed(_):
 
 
 if __name__ == "__main__":
-    # Port 5001 because macOS's AirPlay Receiver often occupies 5000.
     app.run(debug=True, port=5001)
