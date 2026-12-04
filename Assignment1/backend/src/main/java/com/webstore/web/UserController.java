@@ -53,7 +53,7 @@ public class UserController {
     }
 
     @PutMapping("/api/users/{id}")
-    @Operation(summary = "Update email, password, role or enabled flag")
+    @Operation(summary = "Update email, password or enabled flag (the role cannot be changed)")
     public UserResponse update(@PathVariable Long id, @Valid @RequestBody UserUpdateRequest request) {
         return userService.update(id, request);
     }

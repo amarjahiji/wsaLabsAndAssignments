@@ -1,7 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService, errorMessage } from '../../api.service';
-import { AuthService } from '../../auth.service';
 import { Lookup, LookupType } from '../../models';
 
 @Component({
@@ -30,7 +29,7 @@ import { Lookup, LookupType } from '../../models';
         <tr>
           <td>{{ item.id }}</td><td>{{ item.name }}</td><td><code>{{ item.slug }}</code></td>
           <td>{{ item.description ?? item.hexCode ?? item.sortOrder ?? '' }}</td>
-          <td>@if (auth.canManageOrders()) { <button class="link" (click)="remove(item)">Delete</button> }</td>
+          <td><button class="link" (click)="remove(item)">Delete</button></td>
         </tr>
       }
     </table>
@@ -38,7 +37,6 @@ import { Lookup, LookupType } from '../../models';
 })
 export class AdminCatalog implements OnInit {
   private readonly api = inject(ApiService);
-  protected readonly auth = inject(AuthService);
 
   protected readonly items = signal<Lookup[]>([]);
   protected readonly error = signal('');

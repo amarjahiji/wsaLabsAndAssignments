@@ -25,7 +25,7 @@ import { Order } from '../models';
           <tr><th>Product</th><th>Qty</th><th>Unit price</th><th>Discount</th><th>Total</th></tr>
           @for (item of order.items; track item.id) {
             <tr>
-              <td>{{ item.productName }}</td><td>{{ item.quantity }}</td>
+              <td>{{ item.productName }} <span class="muted">{{ item.size }} / {{ item.color }}</span></td><td>{{ item.quantity }}</td>
               <td>{{ item.unitPrice | currency: 'EUR' }}</td><td>{{ item.discountPercentage }}%</td>
               <td>{{ item.lineTotal | currency: 'EUR' }}</td>
             </tr>

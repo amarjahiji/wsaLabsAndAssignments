@@ -80,8 +80,8 @@ export class ApiService {
     return this.http.put<Product>(`/api/products/${id}`, body);
   }
 
-  adjustStock(id: number, adjustment: number) {
-    return this.http.patch<Quantity>(`/api/products/${id}/stock`, { adjustment });
+  adjustStock(id: number, sizeId: number, colorId: number, adjustment: number) {
+    return this.http.patch<Quantity>(`/api/products/${id}/stock`, { sizeId, colorId, adjustment });
   }
 
   deleteProduct(id: number) {
@@ -92,15 +92,23 @@ export class ApiService {
     return this.http.get<Discount[]>(`/api/products/${productId}/discounts`);
   }
 
-  createDiscount(productId: number, body: { percentage: number; description: string; endDate: string | null }) {
+  createDiscount(productId: number, body: {
+    percentage: number; description: string; startDate: string | null; endDate: string | null;
+  }) {
     return this.http.post<Discount>(`/api/products/${productId}/discounts`, body);
+  }
+
+  updateDiscount(id: number, body: {
+    percentage: number; description: string; startDate: string; endDate: string | null; active: boolean;
+  }) {
+    return this.http.put<Discount>(`/api/discounts/${id}`, body);
   }
 
   deleteDiscount(id: number) {
     return this.http.delete<void>(`/api/discounts/${id}`);
   }
 
-  placeOrder(items: { productId: number; quantity: number }[], shippingAddress: string) {
+  placeOrder(items: { productId: number; sizeId: number; colorId: number; quantity: number }[], shippingAddress: string) {
     return this.http.post<Order>('/api/orders', { items, shippingAddress });
   }
 
@@ -144,7 +152,7 @@ export class ApiService {
     return this.http.post<User>('/api/users', body);
   }
 
-  updateUser(id: number, body: { role?: string; enabled?: boolean }) {
+  updateUser(id: number, body: { enabled?: boolean }) {
     return this.http.put<User>(`/api/users/${id}`, body);
   }
 

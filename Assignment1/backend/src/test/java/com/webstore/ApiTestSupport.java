@@ -44,14 +44,6 @@ public abstract class ApiTestSupport {
         return bearer("admin", "admin123");
     }
 
-    protected String advanced() throws Exception {
-        return bearer("advanced", "advanced123");
-    }
-
-    protected String simple() throws Exception {
-        return bearer("simple", "simple123");
-    }
-
     protected String john() throws Exception {
         return bearer("john", "john123");
     }
@@ -65,6 +57,18 @@ public abstract class ApiTestSupport {
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         return ((Number) JsonPath.read(body, "$.content[0].id")).longValue();
+    }
+
+    /** An order line for the first variant (size and color) of the product with this SKU. */
+    protected String line(String sku, int quantity) throws Exception {
+        String body = mvc.perform(get("/api/products").param("q", sku))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        Number productId = JsonPath.read(body, "$.content[0].id");
+        Number sizeId = JsonPath.read(body, "$.content[0].variants[0].size.id");
+        Number colorId = JsonPath.read(body, "$.content[0].variants[0].color.id");
+        return "{\"productId\":%d,\"sizeId\":%d,\"colorId\":%d,\"quantity\":%d}"
+                .formatted(productId.longValue(), sizeId.longValue(), colorId.longValue(), quantity);
     }
 
     protected MockHttpServletRequestBuilder json(MockHttpServletRequestBuilder builder, String token, String content) {

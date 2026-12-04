@@ -5,7 +5,7 @@ import com.webstore.dto.ColorRequest;
 import com.webstore.dto.ColorResponse;
 import com.webstore.exception.ApiException;
 import com.webstore.repository.ColorRepository;
-import com.webstore.repository.ProductRepository;
+import com.webstore.repository.ProductVariantRepository;
 import com.webstore.util.Slugs;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -16,11 +16,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class ColorService {
 
     private final ColorRepository colorRepository;
-    private final ProductRepository productRepository;
+    private final ProductVariantRepository productVariantRepository;
 
-    public ColorService(ColorRepository colorRepository, ProductRepository productRepository) {
+    public ColorService(ColorRepository colorRepository, ProductVariantRepository productVariantRepository) {
         this.colorRepository = colorRepository;
-        this.productRepository = productRepository;
+        this.productVariantRepository = productVariantRepository;
     }
 
     public List<ColorResponse> list() {
@@ -56,10 +56,10 @@ public class ColorService {
     @Transactional
     public void delete(Long id) {
         Color color = find(id);
-        long products = productRepository.countByColorId(id);
+        long products = productVariantRepository.countByColorId(id);
         if (products > 0) {
             throw ApiException.conflict("Color '" + color.getName() + "' is used by " + products
-                    + " product(s) and cannot be deleted");
+                    + " product variant(s) and cannot be deleted");
         }
         colorRepository.delete(color);
     }

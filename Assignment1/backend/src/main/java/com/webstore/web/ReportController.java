@@ -20,8 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/reports")
-@PreAuthorize(Authorities.ADMIN_OR_ADVANCED)
-@Tag(name = "Reports", description = "ADMIN and ADVANCED_USER only")
+@PreAuthorize(Authorities.ADMIN)
+@Tag(name = "Reports", description = "ADMIN only")
 public class ReportController {
 
     private final ReportService reportService;

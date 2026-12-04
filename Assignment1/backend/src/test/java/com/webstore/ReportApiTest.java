@@ -20,7 +20,7 @@ class ReportApiTest extends ApiTestSupport {
 
     @Test
     void monthlyEarningsCoverTwelveMonths() throws Exception {
-        mvc.perform(get("/api/reports/earnings").param("period", "monthly").header("Authorization", advanced()))
+        mvc.perform(get("/api/reports/earnings").param("period", "monthly").header("Authorization", admin()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.entries.length()").value(12))
                 .andExpect(jsonPath("$.totalOrders").value(15));
@@ -55,6 +55,8 @@ class ReportApiTest extends ApiTestSupport {
         mvc.perform(get("/api/reports/summary").header("Authorization", admin()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ordersByStatus.PENDING").value(2))
-                .andExpect(jsonPath("$.lowStockProducts[0].sku").value("ADI-TS-C-BLU-S"));
+                .andExpect(jsonPath("$.lowStockProducts[0].sku").value("ADI-TS-C-BLU-S"))
+                .andExpect(jsonPath("$.lowStockProducts[0].size").value("S"))
+                .andExpect(jsonPath("$.lowStockProducts[0].color").value("Blue"));
     }
 }

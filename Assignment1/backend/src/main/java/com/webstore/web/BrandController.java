@@ -43,23 +43,23 @@ public class BrandController {
 
     @PostMapping("/api/brands")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize(Authorities.STAFF)
-    @Operation(summary = "Create a brand (ADMIN, ADVANCED_USER, SIMPLE_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "Create a brand (ADMIN)")
     public BrandResponse create(@Valid @RequestBody BrandRequest request) {
         return brandService.create(request);
     }
 
     @PutMapping("/api/brands/{id}")
-    @PreAuthorize(Authorities.STAFF)
-    @Operation(summary = "Update a brand (ADMIN, ADVANCED_USER, SIMPLE_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "Update a brand (ADMIN)")
     public BrandResponse update(@PathVariable Long id, @Valid @RequestBody BrandRequest request) {
         return brandService.update(id, request);
     }
 
     @DeleteMapping("/api/brands/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize(Authorities.ADMIN_OR_ADVANCED)
-    @Operation(summary = "Delete a brand that no product uses (ADMIN, ADVANCED_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "Delete a brand that no product uses (ADMIN)")
     public void delete(@PathVariable Long id) {
         brandService.delete(id);
     }

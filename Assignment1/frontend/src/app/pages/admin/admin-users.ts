@@ -27,15 +27,7 @@ import { Role, User } from '../../models';
       @for (u of users(); track u.id) {
         <tr>
           <td>{{ u.id }}</td><td>{{ u.username }}</td><td>{{ u.email }}</td>
-          <td>
-            @if (u.role === 'CUSTOMER' || u.id === auth.user()?.id) {
-              {{ u.role }}
-            } @else {
-              <select [ngModel]="u.role" (ngModelChange)="update(u, { role: $event })">
-                @for (r of staffRoles(); track r.id) { <option [value]="r.name">{{ r.name }}</option> }
-              </select>
-            }
-          </td>
+          <td>{{ u.role }}</td>
           <td>
             <input type="checkbox" [checked]="u.enabled" [disabled]="u.id === auth.user()?.id"
                    (change)="update(u, { enabled: !u.enabled })" />
@@ -53,15 +45,11 @@ export class AdminUsers implements OnInit {
   protected readonly users = signal<User[]>([]);
   protected readonly roles = signal<Role[]>([]);
   protected readonly error = signal('');
-  protected form = { username: '', email: '', password: '', role: 'SIMPLE_USER' };
+  protected form = { username: '', email: '', password: '', role: 'ADMIN' };
 
   ngOnInit(): void {
     this.api.roles().subscribe(r => this.roles.set(r));
     this.load();
-  }
-
-  staffRoles(): Role[] {
-    return this.roles().filter(r => r.name !== 'CUSTOMER');
   }
 
   load(): void {
@@ -72,14 +60,14 @@ export class AdminUsers implements OnInit {
     this.error.set('');
     this.api.createUser(this.form).subscribe({
       next: () => {
-        this.form = { username: '', email: '', password: '', role: 'SIMPLE_USER' };
+        this.form = { username: '', email: '', password: '', role: 'ADMIN' };
         this.load();
       },
       error: err => this.error.set(errorMessage(err))
     });
   }
 
-  update(user: User, change: { role?: string; enabled?: boolean }): void {
+  update(user: User, change: { enabled?: boolean }): void {
     this.error.set('');
     this.api.updateUser(user.id, change).subscribe({
       next: () => this.load(),

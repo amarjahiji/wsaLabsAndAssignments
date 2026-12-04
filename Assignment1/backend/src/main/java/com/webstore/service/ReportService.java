@@ -150,11 +150,14 @@ public class ReportService {
                 .setScale(2, RoundingMode.HALF_UP);
 
         List<Product> products = productRepository.findByActiveTrue();
-        Map<Long, StockLevel> levels = stockService.levelsOf(products);
+        Map<Long, ProductStock> stock = stockService.levelsOf(products);
+        // Low stock is checked per size and color: a product can be sold out in M / Black but not in L / Black.
         List<SummaryReport.LowStockEntry> lowStock = products.stream()
-                .filter(p -> levels.get(p.getId()).availableQuantity() <= LOW_STOCK_THRESHOLD)
-                .map(p -> new SummaryReport.LowStockEntry(p.getId(), p.getName(), p.getSku(),
-                        levels.get(p.getId()).availableQuantity()))
+                .flatMap(p -> stock.get(p.getId()).variants().stream()
+                        .filter(v -> v.level().availableQuantity() <= LOW_STOCK_THRESHOLD)
+                        .map(v -> new SummaryReport.LowStockEntry(p.getId(), p.getName(), p.getSku(),
+                                v.variant().getSize().getName(), v.variant().getColor().getName(),
+                                v.level().availableQuantity())))
                 .sorted(Comparator.comparingLong(SummaryReport.LowStockEntry::availableQuantity))
                 .toList();
 

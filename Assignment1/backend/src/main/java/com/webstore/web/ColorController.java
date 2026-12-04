@@ -43,23 +43,23 @@ public class ColorController {
 
     @PostMapping("/api/colors")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize(Authorities.STAFF)
-    @Operation(summary = "Create a color (ADMIN, ADVANCED_USER, SIMPLE_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "Create a color (ADMIN)")
     public ColorResponse create(@Valid @RequestBody ColorRequest request) {
         return colorService.create(request);
     }
 
     @PutMapping("/api/colors/{id}")
-    @PreAuthorize(Authorities.STAFF)
-    @Operation(summary = "Update a color (ADMIN, ADVANCED_USER, SIMPLE_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "Update a color (ADMIN)")
     public ColorResponse update(@PathVariable Long id, @Valid @RequestBody ColorRequest request) {
         return colorService.update(id, request);
     }
 
     @DeleteMapping("/api/colors/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize(Authorities.ADMIN_OR_ADVANCED)
-    @Operation(summary = "Delete a color that no product uses (ADMIN, ADVANCED_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "Delete a color that no product uses (ADMIN)")
     public void delete(@PathVariable Long id) {
         colorService.delete(id);
     }

@@ -10,6 +10,7 @@ import com.webstore.domain.Order;
 import com.webstore.domain.OrderItem;
 import com.webstore.domain.OrderStatus;
 import com.webstore.domain.Product;
+import com.webstore.domain.ProductVariant;
 import com.webstore.domain.Role;
 import com.webstore.domain.Size;
 import com.webstore.domain.User;
@@ -66,6 +67,7 @@ public class DataSeeder implements CommandLineRunner {
     private final Map<String, Size> sizes = new HashMap<>();
     private final Map<String, Color> colors = new HashMap<>();
     private final List<Product> products = new ArrayList<>();
+    private final Map<Long, ProductVariant> firstVariant = new HashMap<>();
 
     public DataSeeder(RoleRepository roleRepository, UserRepository userRepository, ClientRepository clientRepository,
                       GenderRepository genderRepository, CategoryRepository categoryRepository,
@@ -103,9 +105,7 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     private void seedRoles() {
-        role(Role.ADMIN, "Full access: products, orders, discounts, reports and user management");
-        role(Role.ADVANCED_USER, "Manage products, view and update orders, generate reports");
-        role(Role.SIMPLE_USER, "Manage products with limited privileges (no deletes, reports or users)");
+        role(Role.ADMIN, "Runs the store: products, catalog, discounts, orders, clients, reports and users");
         role(Role.CUSTOMER, "Store customer: browse products and place orders");
     }
 
@@ -150,8 +150,6 @@ public class DataSeeder implements CommandLineRunner {
 
     private void seedUsers() {
         user("admin", "admin@webstore.com", "admin123", Role.ADMIN);
-        user("advanced", "advanced@webstore.com", "advanced123", Role.ADVANCED_USER);
-        user("simple", "simple@webstore.com", "simple123", Role.SIMPLE_USER);
         client(user("john", "john.doe@example.com", "john123", Role.CUSTOMER), "John", "Doe", "+383 44 111 222",
                 "Rruga Agim Ramadani 15", "Prishtina", "10000", "Kosovo");
         client(user("emma", "emma.smith@example.com", "emma123", Role.CUSTOMER), "Emma", "Smith", "+44 20 7946 0958",
@@ -177,6 +175,21 @@ public class DataSeeder implements CommandLineRunner {
         product("NIKE-JKT-W-BLK-M", "Nike Windrunner Women's Jacket", "Iconic lightweight windbreaker.", "99.99", 3, "Women", "Jackets", "Nike", "M", "Black");
         product("ADI-TS-C-BLU-S", "Adidas Kids 3-Stripes T-Shirt", "Breathable kids tee.", "17.99", 6, "Children", "T-Shirts", "Adidas", "S", "Blue");
         product("ZARA-SWT-W-GRY-L", "Zara Oversized Knit Sweater", "Relaxed fit knit sweater.", "45.90", 30, "Women", "Sweaters", "Zara", "L", "Grey");
+
+        // A few products come in more sizes and colors, each with its own stock.
+        variant(1, "S", "Black", 80);
+        variant(1, "L", "Black", 100);
+        variant(1, "M", "White", 60);
+        variant(1, "L", "White", 50);
+        variant(5, "S", "Red", 20);
+        variant(5, "L", "Red", 15);
+        variant(5, "M", "Black", 18);
+        variant(10, "M", "Blue", 40);
+        variant(10, "XL", "Blue", 30);
+        variant(10, "L", "Black", 25);
+        variant(14, "L", "Grey", 30);
+        variant(14, "XL", "Grey", 20);
+        variant(14, "M", "Black", 25);
     }
 
     private void seedDiscounts() {
@@ -245,14 +258,21 @@ public class DataSeeder implements CommandLineRunner {
         product.setName(name);
         product.setDescription(description);
         product.setPrice(new BigDecimal(price));
-        product.setInitialQuantity(quantity);
         product.setGender(genders.get(gender));
         product.setCategory(categories.get(category));
         product.setBrand(brands.get(brand));
-        product.setSize(sizes.get(size));
-        product.setColor(colors.get(color));
+        // The first variant is the one the seeded orders buy.
+        product.addVariant(sizes.get(size), colors.get(color), quantity);
         product.setCreatedAt(LocalDateTime.now().minusDays(210));
-        products.add(productRepository.save(product));
+        Product saved = productRepository.save(product);
+        products.add(saved);
+        firstVariant.put(saved.getId(), saved.getVariants().getFirst());
+    }
+
+    private void variant(int productNumber, String size, String color, int quantity) {
+        Product product = products.get(productNumber - 1);
+        product.addVariant(sizes.get(size), colors.get(color), quantity);
+        productRepository.save(product);
     }
 
     private void discount(int productNumber, String percentage, String description, LocalDate start, LocalDate end) {
@@ -278,8 +298,11 @@ public class DataSeeder implements CommandLineRunner {
         for (int i = 0; i < productAndQuantity.length; i += 2) {
             Product product = products.get(productAndQuantity[i] - 1);
             int quantity = productAndQuantity[i + 1];
+            ProductVariant first = firstVariant.get(product.getId());
             OrderItem item = new OrderItem();
             item.setProduct(product);
+            item.setSize(first.getSize());
+            item.setColor(first.getColor());
             item.setQuantity(quantity);
             item.setUnitPrice(product.getPrice());
             item.setDiscountPercentage(BigDecimal.ZERO);

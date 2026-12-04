@@ -11,13 +11,13 @@ import { CartService } from './cart.service';
       <a routerLink="/" class="brand">Clothing Store</a>
       <nav>
         <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Shop</a>
-        @if (!auth.isStaff()) {
+        @if (!auth.isAdmin()) {
           <a routerLink="/cart" routerLinkActive="active">Cart ({{ cart.count() }})</a>
         }
         @if (auth.isCustomer()) {
           <a routerLink="/orders" routerLinkActive="active">My orders</a>
         }
-        @if (auth.isStaff()) {
+        @if (auth.isAdmin()) {
           <a routerLink="/admin" routerLinkActive="active">Admin</a>
         }
         @if (auth.user(); as user) {

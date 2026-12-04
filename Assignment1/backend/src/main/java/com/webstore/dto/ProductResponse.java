@@ -2,6 +2,7 @@ package com.webstore.dto;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 public record ProductResponse(
         Long id,
@@ -14,8 +15,11 @@ public record ProductResponse(
         LookupRef gender,
         LookupRef category,
         LookupRef brand,
-        LookupRef size,
-        LookupRef color,
+        // Distinct sizes and colors the product comes in, and every combination with its own stock.
+        List<LookupRef> sizes,
+        List<LookupRef> colors,
+        List<VariantResponse> variants,
+        // Totals over all variants.
         int initialQuantity,
         long soldQuantity,
         long currentQuantity,

@@ -36,7 +36,7 @@ const NEXT: Record<OrderStatus, OrderStatus[]> = {
             <td>{{ o.createdAt | date: 'short' }}</td>
             <td>{{ o.clientName }}</td>
             <td>
-              @for (i of o.items; track i.id) { <div>{{ i.quantity }} × {{ i.productName }}</div> }
+              @for (i of o.items; track i.id) { <div>{{ i.quantity }} × {{ i.productName }} ({{ i.size }} / {{ i.color }})</div> }
             </td>
             <td>{{ o.totalAmount | currency: 'EUR' }}</td>
             <td><span class="badge">{{ o.status }}</span></td>

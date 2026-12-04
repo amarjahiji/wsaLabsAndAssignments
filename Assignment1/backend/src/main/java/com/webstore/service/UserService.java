@@ -85,7 +85,8 @@ public class UserService {
     @Transactional
     public UserResponse update(Long id, UserUpdateRequest request) {
         User user = find(id);
-        // An admin cannot demote or disable their own account, so they cannot lock themselves out.
+        // The role is fixed once the user exists: a customer has a client profile and orders, an admin has neither.
+        // An admin cannot disable their own account, so they cannot lock themselves out.
         boolean self = user.getId().equals(currentUser.id());
         if (request.email() != null) {
             String email = request.email().trim().toLowerCase();
@@ -96,18 +97,6 @@ public class UserService {
         }
         if (request.password() != null) {
             user.setPassword(passwordEncoder.encode(request.password()));
-        }
-        if (request.role() != null) {
-            Role role = findRole(request.role());
-            if (self && !Role.ADMIN.equals(role.getName())) {
-                throw ApiException.badRequest("You cannot remove your own admin role");
-            }
-            boolean wasCustomer = Role.CUSTOMER.equals(user.getRole().getName());
-            boolean isCustomer = Role.CUSTOMER.equals(role.getName());
-            if (wasCustomer != isCustomer) {
-                throw ApiException.badRequest("Customer accounts cannot be converted to staff accounts or vice versa");
-            }
-            user.setRole(role);
         }
         if (request.enabled() != null) {
             if (self && !request.enabled()) {
@@ -137,7 +126,7 @@ public class UserService {
     private Role findRole(String name) {
         return roleRepository.findByName(name.trim().toUpperCase())
                 .orElseThrow(() -> ApiException.badRequest("Unknown role '" + name
-                        + "'. Use ADMIN, ADVANCED_USER, SIMPLE_USER or CUSTOMER"));
+                        + "'. Use ADMIN or CUSTOMER"));
     }
 
     private User find(Long id) {

@@ -15,7 +15,7 @@ import { AuthService } from '../auth.service';
       <button (click)="submit()">Log in</button>
       @if (error()) { <p class="error">{{ error() }}</p> }
       <p class="muted">No account? <a routerLink="/register">Register as a customer</a></p>
-      <p class="muted">Demo: admin/admin123, advanced/advanced123, simple/simple123, john/john123</p>
+      <p class="muted">Demo: admin/admin123 (admin), john/john123 or emma/emma123 (customers)</p>
     </div>
   `
 })
@@ -33,7 +33,7 @@ export class LoginPage {
     this.api.login(this.username, this.password).subscribe({
       next: response => {
         this.auth.handleLogin(response);
-        this.router.navigate([this.auth.isStaff() ? '/admin' : '/']);
+        this.router.navigate([this.auth.isAdmin() ? '/admin' : '/']);
       },
       error: err => this.error.set(errorMessage(err))
     });

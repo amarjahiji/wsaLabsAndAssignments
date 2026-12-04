@@ -8,6 +8,8 @@ public record OrderItemResponse(
         Long productId,
         String productName,
         String sku,
+        String size,
+        String color,
         int quantity,
         BigDecimal unitPrice,
         BigDecimal discountPercentage,
@@ -15,7 +17,7 @@ public record OrderItemResponse(
 
     public static OrderItemResponse from(OrderItem item) {
         return new OrderItemResponse(item.getId(), item.getProduct().getId(), item.getProduct().getName(),
-                item.getProduct().getSku(), item.getQuantity(), item.getUnitPrice(), item.getDiscountPercentage(),
-                item.getLineTotal());
+                item.getProduct().getSku(), item.getSize().getName(), item.getColor().getName(), item.getQuantity(),
+                item.getUnitPrice(), item.getDiscountPercentage(), item.getLineTotal());
     }
 }

@@ -19,8 +19,6 @@ export class AuthService {
   readonly isLoggedIn = computed(() => this.user() !== null);
   readonly isAdmin = computed(() => this.role() === 'ADMIN');
   readonly isCustomer = computed(() => this.role() === 'CUSTOMER');
-  readonly isStaff = computed(() => ['ADMIN', 'ADVANCED_USER', 'SIMPLE_USER'].includes(this.role() ?? ''));
-  readonly canManageOrders = computed(() => ['ADMIN', 'ADVANCED_USER'].includes(this.role() ?? ''));
 
   /** Returns the JWT, or null (and logs out) once it has expired. */
   token(): string | null {

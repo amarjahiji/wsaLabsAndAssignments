@@ -419,11 +419,11 @@ td code, th code { white-space: nowrap; }
             <li><a href="#flow-cart">Cart</a></li>
             <li><a href="#flow-checkout">Checkout</a></li>
             <li><a href="#flow-my-orders">My orders and cancel</a></li>
-            <li><a href="#flow-status">Order status (staff)</a></li>
+            <li><a href="#flow-status">Order status (admin)</a></li>
             <li><a href="#flow-product">Create and edit product</a></li>
             <li><a href="#flow-stock-adjust">Adjust stock</a></li>
             <li><a href="#flow-delete">Delete product</a></li>
-            <li><a href="#flow-discount">Apply discount</a></li>
+            <li><a href="#flow-discount">Discounts</a></li>
             <li><a href="#flow-catalog">Catalog lookups</a></li>
             <li><a href="#flow-reports">Reports</a></li>
             <li><a href="#flow-users">Users and roles</a></li>
@@ -476,12 +476,12 @@ td code, th code { white-space: nowrap; }
     <li><b>18</b>seeded products</li>
     <li><b>18</b>seeded orders</li>
     <li><b>5</b>demo accounts</li>
-    <li><b>49</b>integration tests</li>
+    <li><b>59</b>integration tests</li>
   </ul>
 
   <div class="say">
     <b>The 30-second pitch.</b>
-    <p>"This is a clothing store built as a set of RESTful web services. The Angular frontend never touches the database. It only calls the API. The API is a Spring Boot application secured with JWT and four roles: admin, advanced user, simple user and customer. Customers search the catalogue with any combination of filters, see live stock, and place orders. Staff manage products, discounts, orders and users, and generate earnings reports. Stock is never stored as a number we update by hand. It is calculated from the orders table every time, so it can't drift, and row locking stops two customers from buying the last item at the same time."</p>
+    <p>"This is a clothing store built as a set of RESTful web services. The Angular frontend never touches the database. It only calls the API. The API is a Spring Boot application secured with JWT and two roles: admin and customer. Customers search the catalogue with any combination of filters, see live stock, and place orders. Admins manage products, discounts, orders and users, and generate earnings reports. Stock is never stored as a number we update by hand. It is calculated from the orders table every time, so it can't drift, and row locking stops two customers from buying the last item at the same time."</p>
   </div>
 
   <h3>What the assignment asked for, and where it lives</h3>
@@ -490,9 +490,9 @@ td code, th code { white-space: nowrap; }
     <tr><td>Product management</td><td>CRUD on <code>/api/products</code> plus stock adjustment and soft delete</td><td><a href="#flow-product">Create and edit</a></td></tr>
     <tr><td>Advanced search</td><td><code>GET /api/products/search</code> with gender, category, brand, size, color, price range, availability, text, sort, paging</td><td><a href="#flow-search">Shop and search</a></td></tr>
     <tr><td>Real-time quantity</td><td><code>GET /api/products/{id}/quantity</code>, calculated from order rows</td><td><a href="#flow-detail">Product page</a></td></tr>
-    <tr><td>Discounts</td><td>Percentage per product with start and end date; highest active discount wins</td><td><a href="#flow-discount">Apply discount</a></td></tr>
-    <tr><td>Orders and clients</td><td>Customers place and cancel orders; staff move them through a status workflow</td><td><a href="#flow-checkout">Checkout</a>, <a href="#flow-status">Status</a></td></tr>
-    <tr><td>Three user levels</td><td>ADMIN, ADVANCED_USER, SIMPLE_USER (plus CUSTOMER for shoppers)</td><td><a href="#security">Security</a></td></tr>
+    <tr><td>Discounts</td><td>Percentage per product with start and end date; apply now or for a date range, lower or remove; highest active discount wins</td><td><a href="#flow-discount">Discounts</a></td></tr>
+    <tr><td>Orders and clients</td><td>Customers place and cancel orders; admins move them through a status workflow</td><td><a href="#flow-checkout">Checkout</a>, <a href="#flow-status">Status</a></td></tr>
+    <tr><td>Two roles</td><td>ADMIN runs the store, CUSTOMER shops and places orders</td><td><a href="#security">Security</a></td></tr>
     <tr><td>Reports</td><td>Daily and monthly earnings, top sellers, store summary; each report stored in <code>reports</code></td><td><a href="#flow-reports">Reports</a></td></tr>
     <tr><td>API documentation</td><td>Swagger UI at <code>/swagger-ui.html</code>, plus <code>README.md</code></td><td><a href="#flow-api-only">API-only</a></td></tr>
   </table></div>
@@ -524,9 +524,7 @@ npm start                <span class="c"># open http://localhost:4200</span></co
   <h3>Demo accounts</h3>
   <div class="tbl"><table>
     <tr><th>Username</th><th>Password</th><th>Role</th><th>What you can show with it</th></tr>
-    <tr><td><code>admin</code></td><td><code>admin123</code></td><td><span class="chip role">ADMIN</span></td><td>Everything: discounts, users, deletes, reports</td></tr>
-    <tr><td><code>advanced</code></td><td><code>advanced123</code></td><td><span class="chip role">ADVANCED_USER</span></td><td>Orders tab, Reports tab, deletes. No Users tab, no discounts</td></tr>
-    <tr><td><code>simple</code></td><td><code>simple123</code></td><td><span class="chip role">SIMPLE_USER</span></td><td>Products and Catalog only. No delete buttons</td></tr>
+    <tr><td><code>admin</code></td><td><code>admin123</code></td><td><span class="chip role">ADMIN</span></td><td>The whole admin area: products, catalog, discounts, orders, reports, users</td></tr>
     <tr><td><code>john</code></td><td><code>john123</code></td><td><span class="chip role">CUSTOMER</span></td><td>Client John Doe, Prishtina. Has pending order #17</td></tr>
     <tr><td><code>emma</code></td><td><code>emma123</code></td><td><span class="chip role">CUSTOMER</span></td><td>Client Emma Smith, London. Has pending order #18</td></tr>
   </table></div>
@@ -546,8 +544,9 @@ npm start                <span class="c"># open http://localhost:4200</span></co
     <tr><td>#16 Nike Windrunner Women's Jacket</td><td><span class="tag">NIKE-JKT-W-BLK-M</span></td><td class="num">€99.99</td><td>Stock 3: 1 sold, 1 reserved, <b>1 available</b>. Best stock demo</td></tr>
     <tr><td>#17 Adidas Kids 3-Stripes T-Shirt</td><td><span class="tag">ADI-TS-C-BLU-S</span></td><td class="num">€17.99</td><td>Stock 6, all 6 sold → <b>out of stock</b>, top seller</td></tr>
     <tr><td>#7 Tommy Hilfiger Signature Polo Shirt</td><td><span class="tag">TH-SHT-W-RED-M</span></td><td class="num">€69.00</td><td>The single match for the assignment's women + Tommy Hilfiger + M + red + €20–100 search</td></tr>
-    <tr><td>#1 Nike Dri-FIT Training T-Shirt</td><td><span class="tag">NIKE-TS-M-BLK-M</span></td><td class="num">€29.99</td><td>Stock 120, 8 sold → 112 (the README's quantity example)</td></tr>
+    <tr><td>#1 Nike Dri-FIT Training T-Shirt</td><td><span class="tag">NIKE-TS-M-BLK-M</span></td><td class="num">€29.99</td><td>Five variants (S, M, L in Black; M, L in White), 410 in total. M / Black: stock 120, 8 sold → 112 (the README's quantity example)</td></tr>
   </table></div>
+  <p class="small muted">Products #1 (Nike T-Shirt), #5 (Zara dress), #10 (Levi's 501) and #14 (Puma hoodie) come in several sizes and colors, 31 variants in all. Every other product has one variant, its original size and color. All seeded orders buy each product's original size and color.</p>
   <p class="small muted">Orders: 18 in total. PENDING 2 (#17 john, #18 emma), CONFIRMED 2, SHIPPED 2, DELIVERED 11, CANCELLED 1. Revenue from confirmed, shipped and delivered orders on a fresh database: <b>€2,053.52</b>. Seeded orders were written at list price, without discounts.</p>
 </section>
 
@@ -596,13 +595,16 @@ erDiagram
   users ||--o| clients : "user_id"
   clients ||--o{ orders : "client_id"
   orders ||--|{ order_items : "order_id"
+  products ||--|{ product_variants : "product_id"
   products ||--o{ order_items : "product_id"
   products ||--o{ discounts : "product_id"
   genders ||--o{ products : "gender_id"
   categories ||--o{ products : "category_id"
   brands ||--o{ products : "brand_id"
-  sizes ||--o{ products : "size_id"
-  colors ||--o{ products : "color_id"
+  sizes ||--o{ product_variants : "size_id"
+  colors ||--o{ product_variants : "color_id"
+  sizes ||--o{ order_items : "size_id"
+  colors ||--o{ order_items : "color_id"
   reports {
     bigint id PK
     varchar type
@@ -616,19 +618,30 @@ erDiagram
   <div class="tables">
     <div class="tcard">
       <h4>products</h4>
-      <p>The main resource. One row is one sellable item in one size and one color.</p>
+      <p>The main resource. Sizes, colors and stock live in <code>product_variants</code>.</p>
       <ul class="cols">
         <li><span>id</span><span class="t">bigint PK</span></li>
         <li><span>sku</span><span class="t">varchar(40) UNIQUE</span></li>
         <li><span>name / description</span><span class="t">varchar(150) / (2000)</span></li>
         <li><span>price</span><span class="t">decimal(10,2) list price</span></li>
-        <li><span>initial_quantity</span><span class="t">int, units received</span></li>
-        <li><span>gender_id, category_id, brand_id, size_id, color_id</span><span class="t">FK, NOT NULL</span></li>
+        <li><span>gender_id, category_id, brand_id</span><span class="t">FK, NOT NULL</span></li>
         <li><span>image_url</span><span class="t">varchar(500)</span></li>
         <li><span>active</span><span class="t">bit, soft delete</span></li>
         <li><span>created_at / updated_at</span><span class="t">datetime(6)</span></li>
       </ul>
       <p class="who"><b>Written by:</b> Admin → Products (create, edit, stock, delete), seeder.</p>
+    </div>
+    <div class="tcard">
+      <h4>product_variants</h4>
+      <p>The sizes and colors a product is sold in. One row per product, size and color, each with its own stock. A product has at least one.</p>
+      <ul class="cols">
+        <li><span>id</span><span class="t">bigint PK</span></li>
+        <li><span>product_id</span><span class="t">FK → products</span></li>
+        <li><span>size_id, color_id</span><span class="t">FK → sizes, colors</span></li>
+        <li><span>initial_quantity</span><span class="t">int, units received</span></li>
+        <li><span>(product_id, size_id, color_id)</span><span class="t">UNIQUE</span></li>
+      </ul>
+      <p class="who"><b>Written by:</b> Admin → Products (the sizes and colors list, Adjust stock), seeder. Saved and deleted with the product (<code>cascade = ALL</code>, <code>orphanRemoval</code>).</p>
     </div>
     <div class="tcard">
       <h4>orders</h4>
@@ -672,7 +685,7 @@ erDiagram
     </div>
     <div class="tcard">
       <h4>users</h4>
-      <p>Login accounts for staff and customers.</p>
+      <p>Login accounts for admins and customers.</p>
       <ul class="cols">
         <li><span>id</span><span class="t">bigint PK</span></li>
         <li><span>username</span><span class="t">varchar(50) UNIQUE</span></li>
@@ -699,13 +712,13 @@ erDiagram
     </div>
     <div class="tcard">
       <h4>roles</h4>
-      <p>The four roles. Fixed data.</p>
+      <p>The two roles. Fixed data.</p>
       <ul class="cols">
         <li><span>id</span><span class="t">bigint PK</span></li>
         <li><span>name</span><span class="t">varchar(30) UNIQUE</span></li>
         <li><span>description</span><span class="t">varchar(255)</span></li>
       </ul>
-      <p class="who"><b>Written by:</b> seeder only. ADMIN=1, ADVANCED_USER=2, SIMPLE_USER=3, CUSTOMER=4.</p>
+      <p class="who"><b>Written by:</b> seeder only. ADMIN=1, CUSTOMER=2.</p>
     </div>
     <div class="tcard">
       <h4>genders · categories · brands · sizes · colors</h4>
@@ -737,11 +750,12 @@ erDiagram
 
   <h3>Design decisions to explain</h3>
   <ul>
-    <li><b>No stock column.</b> <code>products.initial_quantity</code> is the only stored number. Sold, reserved and available are calculated from <code>order_items</code> joined to <code>orders</code>. See <a href="#stock">Stock and order status</a>.</li>
+    <li><b>Variants for size and color.</b> A product can come in many sizes and colors, and a black M and a red M are different stock. So size, color and quantity live in <code>product_variants</code>, one row per combination, and every <code>order_items</code> row records the size and color bought. Gender, category and brand stay on the product.</li>
+    <li><b>No stock column.</b> <code>product_variants.initial_quantity</code> is the only stored number. Sold, reserved and available are calculated from <code>order_items</code> joined to <code>orders</code>. See <a href="#stock">Stock and order status</a>.</li>
     <li><b>Prices are frozen in <code>order_items</code>.</b> The unit price after discount, the discount percentage and the line total are copied at checkout, so a later price change or a new discount never rewrites history or reports.</li>
     <li><b>Lookups have slugs.</b> <code>Slugs.of</code> lowercases the name and replaces every run of non-alphanumeric characters with <code>_</code>: <code>Tommy Hilfiger</code> → <code>tommy_hilfiger</code>, <code>Levi's</code> → <code>levi_s</code>, <code>H&amp;M</code> → <code>h_m</code>, <code>T-Shirts</code> → <code>t_shirts</code>. Search matches on the slug, so filters are case-insensitive and URL-friendly. The slug is set inside each entity's <code>setName</code> (for example <code>Category.setName</code>), so it can never get out of sync with the name.</li>
     <li><b>Soft delete for products.</b> A product that appears in any order can't be removed because <code>order_items.product_id</code> points at it. It is set to <code>active = 0</code> instead and disappears from the shop.</li>
-    <li><b>Orders belong to clients, not users.</b> Staff accounts have no client row and can't place orders. A customer's user row holds login data, the client row holds shopping data.</li>
+    <li><b>Orders belong to clients, not users.</b> Admin accounts have no client row and can't place orders. A customer's user row holds login data, the client row holds shopping data.</li>
     <li><b>Status is stored as text.</b> <code>@Enumerated(EnumType.STRING)</code> becomes a MySQL <code>enum(...)</code> column, so the database shows <code>PENDING</code>, not <code>0</code>.</li>
     <li><b>Timestamps are automatic.</b> <code>@PrePersist</code> sets <code>created_at</code>, <code>@PreUpdate</code> sets <code>updated_at</code> on products and orders.</li>
     <li><b>Seeding is idempotent.</b> <code>DataSeeder</code> runs at startup only when the <code>roles</code> table is empty, and can be switched off with <code>SEED_DATA=false</code>.</li>
@@ -752,11 +766,11 @@ erDiagram
 <section id="stock">
   <div class="eyebrow">The core rule</div>
   <h2>Stock and order status</h2>
-  <p>Stock is a calculation over the orders, done in <code>StockService</code> and the <code>StockLevel</code> record. Which orders count depends on their status.</p>
+  <p>Stock is a calculation over the orders, done in <code>StockService</code> and the <code>StockLevel</code> record, <b>per variant</b>: a product, a size and a color. Which orders count depends on their status. A product's totals (<code>ProductStock.total()</code>) are the sums over its variants.</p>
   <div class="formula">
-    <b>sold</b>      = Σ quantity in orders with status CONFIRMED, SHIPPED or DELIVERED<br>
-    <b>reserved</b>  = Σ quantity in orders with status PENDING<br>
-    <b>current</b>   = initial_quantity − sold<br>
+    <b>sold</b>      = Σ quantity of this product, size and color in orders with status CONFIRMED, SHIPPED or DELIVERED<br>
+    <b>reserved</b>  = Σ quantity of this product, size and color in orders with status PENDING<br>
+    <b>current</b>   = product_variants.initial_quantity − sold<br>
     <b>available</b> = max(0, current − reserved)          <span class="muted">in stock ⇔ available &gt; 0</span>
   </div>
   <p>Those sets are constants on the enum, so every query uses the same definition:</p>
@@ -765,10 +779,10 @@ SOLD      = EnumSet.of(CONFIRMED, SHIPPED, DELIVERED);   <span class="c">// coun
 RESERVED  = EnumSet.of(PENDING);                         <span class="c">// holds units, not revenue yet</span>
 COMMITTED = EnumSet.of(PENDING, CONFIRMED, SHIPPED, DELIVERED);  <span class="c">// used by the availability search filter</span></code></pre>
 
-  <h3>Worked example: Nike Windrunner (#16)</h3>
+  <h3>Worked example: Nike Windrunner (#16), its only variant M / Black</h3>
   <div class="tbl"><table>
     <tr><th>Row</th><th>Status</th><th class="num">Units</th><th>Counts as</th></tr>
-    <tr><td>products.initial_quantity</td><td></td><td class="num">3</td><td>initial</td></tr>
+    <tr><td>product_variants.initial_quantity</td><td></td><td class="num">3</td><td>initial</td></tr>
     <tr><td>order #14, emma</td><td><span class="chip">SHIPPED</span></td><td class="num">1</td><td>sold</td></tr>
     <tr><td>order #17, john</td><td><span class="chip">PENDING</span></td><td class="num">1</td><td>reserved</td></tr>
     <tr><th>Result</th><th colspan="3">initial 3 · sold 1 · current 2 · reserved 1 · <b>available 1</b></th></tr>
@@ -779,11 +793,11 @@ COMMITTED = EnumSet.of(PENDING, CONFIRMED, SHIPPED, DELIVERED);  <span class="c"
 <pre class="mermaid">
 stateDiagram-v2
   [*] --> PENDING : customer places order
-  PENDING --> CONFIRMED : staff
-  PENDING --> CANCELLED : staff, or the customer
-  CONFIRMED --> SHIPPED : staff
-  CONFIRMED --> CANCELLED : staff
-  SHIPPED --> DELIVERED : staff
+  PENDING --> CONFIRMED : admin
+  PENDING --> CANCELLED : admin, or the customer
+  CONFIRMED --> SHIPPED : admin
+  CONFIRMED --> CANCELLED : admin
+  SHIPPED --> DELIVERED : admin
   DELIVERED --> [*]
   CANCELLED --> [*]
 </pre>
@@ -800,7 +814,7 @@ stateDiagram-v2
   <p>Cancelling never needs a "put stock back" step. The cancelled order simply stops matching any of the status sets.</p>
 
   <h3>Restocking</h3>
-  <p>The only stored number, <code>initial_quantity</code>, is raised by <code>PATCH /api/products/{id}/stock</code> with a positive adjustment. It can't go below sold + reserved, so you can never take away units that customers already bought or hold.</p>
+  <p>The only stored number, a variant's <code>initial_quantity</code>, is raised by <code>PATCH /api/products/{id}/stock</code> with a size, a color and a positive adjustment. It can't go below that variant's sold + reserved, so you can never take away units that customers already bought or hold. For the same reason, a variant with sold or reserved units can't be removed from the product; set its quantity to the sold amount to stop selling it.</p>
 </section>
 
 <!-- ============================================================ SECURITY -->
@@ -816,7 +830,7 @@ stateDiagram-v2
 {
   "iss":   "webstore-api",
   "sub":   "john",          <span class="c">// username</span>
-  "uid":   4,               <span class="c">// users.id, used to find the client</span>
+  "uid":   2,               <span class="c">// users.id, used to find the client</span>
   "roles": ["CUSTOMER"],    <span class="c">// becomes authority ROLE_CUSTOMER</span>
   "iat":   1796378400,
   "exp":   1796382000       <span class="c">// iat + 60 minutes</span>
@@ -830,28 +844,24 @@ stateDiagram-v2
     <li><b>Roles.</b> <code>SecurityConfig.jwtAuthenticationConverter</code> turns the <code>roles</code> claim into Spring authorities with the <code>ROLE_</code> prefix.</li>
     <li><b>URL rules</b> (<code>SecurityConfig.securityFilterChain</code>). Public: <code>OPTIONS /**</code>, <code>POST /api/auth/login</code> and <code>/register</code>, <code>GET</code> on products and the five lookups, Swagger, <code>/error</code>. Everything else must be authenticated, otherwise <b>401</b> "Authentication required".</li>
     <li><b>Method rules.</b> Each protected controller method has <code>@PreAuthorize</code> with an expression from <code>security/Authorities</code>. A wrong role is <b>403</b>.</li>
-    <li><b>Ownership rules in services.</b> Some checks need data: a customer may see only their own orders (<code>OrderService.assertCanView</code>), an admin can't demote or delete themselves (<code>UserService</code>).</li>
+    <li><b>Ownership rules in services.</b> Some checks need data: a customer may see only their own orders (<code>OrderService.assertCanView</code>), an admin can't disable or delete themselves (<code>UserService</code>).</li>
   </ol>
 <pre><code><span class="c">// security/Authorities.java</span>
-ADMIN             = "hasRole('ADMIN')"
-ADMIN_OR_ADVANCED = "hasAnyRole('ADMIN','ADVANCED_USER')"
-STAFF             = "hasAnyRole('ADMIN','ADVANCED_USER','SIMPLE_USER')"
-CUSTOMER          = "hasRole('CUSTOMER')"</code></pre>
+ADMIN    = "hasRole('ADMIN')"
+CUSTOMER = "hasRole('CUSTOMER')"</code></pre>
 
   <h3>Permission matrix</h3>
   <div class="tbl"><table>
-    <tr><th>Capability</th><th>ADMIN</th><th>ADVANCED</th><th>SIMPLE</th><th>CUSTOMER</th><th>Public</th></tr>
-    <tr><td>Browse and search products, lookups, real-time quantity</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-    <tr><td>Create and edit products, adjust stock</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td></tr>
-    <tr><td>Create and edit categories, brands, sizes, colors, genders</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td></tr>
-    <tr><td>Delete products and lookups</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
-    <tr><td>Create, edit, delete discounts</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
-    <tr><td>View all discounts</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td></tr>
-    <tr><td>View all orders, change order status</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
-    <tr><td>View clients</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
-    <tr><td>Generate reports</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
-    <tr><td>Manage users and roles</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
-    <tr><td>Place orders, see and cancel own orders, edit own profile</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td><td class="no">–</td></tr>
+    <tr><th>Capability</th><th>ADMIN</th><th>CUSTOMER</th><th>Public</th></tr>
+    <tr><td>Browse and search products, lookups, real-time quantity</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+    <tr><td>Create, edit and delete products, adjust stock</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Create, edit and delete categories, brands, sizes, colors, genders</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>View, create, edit and delete discounts</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>View all orders, change order status</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>View clients</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Generate reports</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Manage users</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Place orders, see and cancel own orders, edit own profile</td><td class="no">–</td><td class="yes">✓</td><td class="no">–</td></tr>
   </table></div>
 
   <h3>401, 403 or 404?</h3>
@@ -866,7 +876,7 @@ CUSTOMER          = "hasRole('CUSTOMER')"</code></pre>
   <h3>Passwords</h3>
   <p>Passwords are hashed with BCrypt (<code>SecurityConfig.passwordEncoder</code>) before they are saved. BCrypt adds a random salt, so two users with the same password get different hashes. Login compares with <code>passwordEncoder.matches</code>. No response DTO contains the password field.</p>
 
-  <div class="note"><b>The frontend also hides things by role, but that is only convenience.</b> Route guards and hidden buttons stop people from seeing pages they can't use. The real enforcement is the backend: calling the API directly with a simple user's token still gets 403.</div>
+  <div class="note"><b>The frontend also hides things by role, but that is only convenience.</b> Route guards and hidden buttons stop people from seeing pages they can't use. The real enforcement is the backend: calling the API directly with a customer's token still gets 403.</div>
 </section>
 
 <!-- ============================================================ BACKEND LIFECYCLE -->
@@ -934,13 +944,13 @@ flowchart TD
     <tr><th>File</th><th>What it does</th></tr>
     <tr><td><code>main.ts</code></td><td><code>bootstrapApplication(App, appConfig)</code> starts the app</td></tr>
     <tr><td><code>app.config.ts</code></td><td>Registers the router (with <code>withComponentInputBinding()</code>, so route params become component inputs) and <code>HttpClient</code> with <code>authInterceptor</code></td></tr>
-    <tr><td><code>app.routes.ts</code></td><td>All routes, each lazy loaded with <code>loadComponent</code>; guards on <code>/orders</code> and <code>/admin/*</code></td></tr>
+    <tr><td><code>app.routes.ts</code></td><td>All routes, each lazy loaded with <code>loadComponent</code>; guards on <code>/orders</code> (CUSTOMER) and <code>/admin</code> (ADMIN)</td></tr>
     <tr><td><code>app.ts</code></td><td>The header. Shows Cart, My orders, Admin, Log in, Register or Log out depending on the role signals</td></tr>
     <tr><td><code>api.service.ts</code></td><td>One method per API call. <code>params()</code> drops empty values so unused filters are not sent. <code>errorMessage()</code> turns any HTTP error into readable text</td></tr>
-    <tr><td><code>auth.service.ts</code></td><td>Holds <code>{ token, expiresAt, user }</code> in a signal and in <code>localStorage["webstore.auth"]</code>. Exposes <code>isStaff</code>, <code>isCustomer</code>, <code>isAdmin</code>, <code>canManageOrders</code></td></tr>
+    <tr><td><code>auth.service.ts</code></td><td>Holds <code>{ token, expiresAt, user }</code> in a signal and in <code>localStorage["webstore.auth"]</code>. Exposes <code>isAdmin</code> and <code>isCustomer</code></td></tr>
     <tr><td><code>auth.interceptor.ts</code></td><td>Adds <code>Authorization: Bearer …</code> to every request. On a 401 while logged in, logs out and goes to <code>/login</code></td></tr>
     <tr><td><code>role.guard.ts</code></td><td><code>roleGuard(roles)</code> lets the route through only for those roles, otherwise redirects to <code>/login</code></td></tr>
-    <tr><td><code>cart.service.ts</code></td><td>The cart, as a signal mirrored to <code>localStorage["webstore.cart"]</code></td></tr>
+    <tr><td><code>cart.service.ts</code></td><td>The cart, as a signal mirrored to <code>localStorage["webstore.cart"]</code>, one line per product, size and color</td></tr>
     <tr><td><code>models.ts</code></td><td>TypeScript interfaces matching the backend DTOs</td></tr>
   </table></div>
 
@@ -952,25 +962,22 @@ flowchart TD
     <tr><td><code>/cart</code></td><td><code>CartPage</code></td><td>public, checkout needs CUSTOMER</td><td><code>POST /api/orders</code></td></tr>
     <tr><td><code>/login</code>, <code>/register</code></td><td><code>LoginPage</code>, <code>RegisterPage</code></td><td>public</td><td><code>POST /api/auth/login</code>, <code>/register</code></td></tr>
     <tr><td><code>/orders</code></td><td><code>MyOrdersPage</code></td><td>CUSTOMER</td><td><code>GET /api/orders/my</code>, <code>POST …/cancel</code></td></tr>
-    <tr><td><code>/admin</code></td><td><code>AdminLayout</code> (tabs)</td><td>staff</td><td>redirects to <code>/admin/products</code></td></tr>
-    <tr><td><code>/admin/products</code></td><td><code>AdminProducts</code></td><td>staff</td><td>lookups, product list, create, update, stock, discount, delete</td></tr>
-    <tr><td><code>/admin/catalog</code></td><td><code>AdminCatalog</code></td><td>staff</td><td>list, create, delete lookups</td></tr>
-    <tr><td><code>/admin/orders</code></td><td><code>AdminOrders</code></td><td>ADMIN, ADVANCED</td><td><code>GET /api/orders</code>, <code>PATCH …/status</code></td></tr>
-    <tr><td><code>/admin/reports</code></td><td><code>AdminReports</code></td><td>ADMIN, ADVANCED</td><td>summary, earnings, top products</td></tr>
+    <tr><td><code>/admin</code></td><td><code>AdminLayout</code> (tabs)</td><td>ADMIN</td><td>redirects to <code>/admin/products</code></td></tr>
+    <tr><td><code>/admin/products</code></td><td><code>AdminProducts</code></td><td>ADMIN</td><td>lookups, product list, create, update, stock, discount, delete</td></tr>
+    <tr><td><code>/admin/catalog</code></td><td><code>AdminCatalog</code></td><td>ADMIN</td><td>list, create, delete lookups</td></tr>
+    <tr><td><code>/admin/orders</code></td><td><code>AdminOrders</code></td><td>ADMIN</td><td><code>GET /api/orders</code>, <code>PATCH …/status</code></td></tr>
+    <tr><td><code>/admin/reports</code></td><td><code>AdminReports</code></td><td>ADMIN</td><td>summary, earnings, top products</td></tr>
     <tr><td><code>/admin/users</code></td><td><code>AdminUsers</code></td><td>ADMIN</td><td>users, roles, create, update, delete</td></tr>
     <tr><td><code>**</code></td><td colspan="3">redirects to <code>/</code></td></tr>
   </table></div>
 
   <h3>What the UI shows per role</h3>
   <div class="tbl"><table>
-    <tr><th>Element</th><th>Guest</th><th>CUSTOMER</th><th>SIMPLE</th><th>ADVANCED</th><th>ADMIN</th></tr>
-    <tr><td>Cart link, Add to cart buttons</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
-    <tr><td>Place order button</td><td class="no">login link</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
-    <tr><td>My orders</td><td class="no">–</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
-    <tr><td>Admin: Products and Catalog tabs</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-    <tr><td>Delete buttons (products, lookups)</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-    <tr><td>Orders and Reports tabs</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-    <tr><td>Discount column, Users tab</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td></tr>
+    <tr><th>Element</th><th>Guest</th><th>CUSTOMER</th><th>ADMIN</th></tr>
+    <tr><td>Cart link, Add to cart buttons</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td></tr>
+    <tr><td>Place order button</td><td class="no">login link</td><td class="yes">✓</td><td class="no">–</td></tr>
+    <tr><td>My orders</td><td class="no">–</td><td class="yes">✓</td><td class="no">–</td></tr>
+    <tr><td>Admin link and all five admin tabs (Products, Catalog, Orders, Reports, Users)</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td></tr>
   </table></div>
 </section>
 
@@ -994,7 +1001,7 @@ flowchart TD
     <ol class="trace">
       <li class="fe"><span class="lane">UI</span><div class="step"><p>The browser loads <code>index.html</code>, which contains <code>&lt;app-root&gt;</code>. <code>main.ts</code> calls <code>bootstrapApplication(App, appConfig)</code>.</p></div></li>
       <li class="fe"><span class="lane">UI</span><div class="step"><p><code>AuthService</code> reads <code>localStorage["webstore.auth"]</code>. If it holds a token whose <code>expiresAt</code> is still in the future, the user is restored as logged in. An expired entry is ignored. <code>CartService</code> reads <code>localStorage["webstore.cart"]</code>.</p></div></li>
-      <li class="fe"><span class="lane">UI</span><div class="step"><p>The header in <code>app.ts</code> renders from computed signals: <code>Cart (n)</code> unless staff, <code>My orders</code> for customers, <code>Admin</code> for staff, and the username with role and a Log out button.</p></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>The header in <code>app.ts</code> renders from computed signals: <code>Cart (n)</code> unless admin, <code>My orders</code> for customers, <code>Admin</code> for admins, and the username with role and a Log out button.</p></div></li>
       <li class="fe"><span class="lane">UI</span><div class="step"><p>The router lazy-loads the page for the current URL. For <code>/</code> that is <code>ProductsPage</code>, which starts the <a href="#flow-search">search flow</a>.</p></div></li>
     </ol>
     <div class="effect"><h4>Database</h4><ul><li><span class="op none">NONE</span> Nothing is called on startup. The stored user is trusted for display only. The backend still checks the token on every real request.</li></ul></div>
@@ -1020,9 +1027,9 @@ Content-Type: application/json
 SELECT … FROM users WHERE email = 'lena@example.com';   <span class="c">-- existsByEmail</span>
 SELECT * FROM roles WHERE name = 'CUSTOMER';
 INSERT INTO users (username, email, password, role_id, enabled, created_at)
-  VALUES ('lena', 'lena@example.com', '$2a$10$…', 4, 1, NOW(6));
+  VALUES ('lena', 'lena@example.com', '$2a$10$…', 2, 1, NOW(6));
 INSERT INTO clients (user_id, first_name, last_name, email, phone, address, city, postal_code, country, created_at)
-  VALUES (6, 'Lena', 'Hoxha', 'lena@example.com', '+383 44 555 666', 'Rruga B 12', 'Prishtina', '10000', 'Kosovo', NOW(6));</code></pre></div></li>
+  VALUES (4, 'Lena', 'Hoxha', 'lena@example.com', '+383 44 555 666', 'Rruga B 12', 'Prishtina', '10000', 'Kosovo', NOW(6));</code></pre></div></li>
       <li class="http"><span class="lane">HTTP</span><div class="step"><p><code>201 Created</code> with the same body as login: <code>{ token, tokenType: "Bearer", expiresIn: 3600, user }</code>. The new customer is logged in straight away.</p></div></li>
       <li class="fe"><span class="lane">UI</span><div class="step"><p><code>auth.handleLogin(response)</code> stores the token and user, then the app navigates to <code>/</code>. The header now shows Cart, My orders and "lena (CUSTOMER)".</p></div></li>
     </ol>
@@ -1052,7 +1059,7 @@ sequenceDiagram
   S->>S: JwtService signs HS256 token, valid 60 min
   S-->>A: 200 token, expiresIn 3600, user
   A->>A: AuthService saves it in localStorage
-  A->>U: staff go to /admin, everyone else to /
+  A->>U: admins go to /admin, customers to /
 </pre>
     </div>
     <ol class="trace">
@@ -1062,7 +1069,7 @@ sequenceDiagram
 <span class="c">-- the role is mapped EAGER, so it comes in the same query. Nothing is written.</span></code></pre></div></li>
       <li class="http"><span class="lane">HTTP</span><div class="step">
 <pre><code>{ "token": "eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOi…", "tokenType": "Bearer", "expiresIn": 3600,
-  "user": { "id": 4, "username": "john", "email": "john.doe@example.com",
+  "user": { "id": 2, "username": "john", "email": "john.doe@example.com",
             "role": "CUSTOMER", "enabled": true, "createdAt": "…" } }</code></pre></div></li>
       <li class="fe"><span class="lane">UI</span><div class="step"><p><code>handleLogin</code> stores <code>{ token, expiresAt: now + 3600 s, user }</code>. From now on, <code>authInterceptor</code> adds <code>Authorization: Bearer eyJ…</code> to every request.</p></div></li>
     </ol>
@@ -1104,39 +1111,46 @@ sequenceDiagram
       <li class="http"><span class="lane">HTTP</span><div class="step">
 <pre><code>GET /api/products/search?gender=women&amp;brand=tommy_hilfiger&amp;size=m&amp;color=red
     &amp;price_min=20&amp;price_max=100&amp;sort_by=id&amp;direction=asc&amp;page=0&amp;page_size=12</code></pre>
-      <p class="small muted">No token needed: GET on <code>/api/products/**</code> is public. If one is sent anyway, it is still decoded, which lets staff see inactive products.</p></div></li>
+      <p class="small muted">No token needed: GET on <code>/api/products/**</code> is public. If one is sent anyway, it is still decoded, which lets admins see inactive products.</p></div></li>
       <li class="be"><span class="lane">API</span><div class="step"><p><code>ProductController.search</code> binds the query params into a <code>ProductSearchCriteria</code> record. <code>availability</code> accepts <code>in_stock</code>, <code>out_of_stock</code> (also <code>true</code>/<code>false</code>, or the shorter <code>in_stock=true</code>).</p></div></li>
-      <li class="be"><span class="lane">API</span><div class="step"><p><code>ProductService.search</code> validates: <code>price_min ≤ price_max</code>, <code>page ≥ 0</code>, <code>page_size</code> 1–100, <code>sort_by</code> one of <code>id, name, price, created_at</code>. Any violation is a 400 with a clear message. It always adds <code>id</code> as a second sort key so paging is stable. Inactive products are included only if <code>include_inactive=true</code> <em>and</em> the caller is staff.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><code>ProductService.search</code> validates: <code>price_min ≤ price_max</code>, <code>page ≥ 0</code>, <code>page_size</code> 1–100, <code>sort_by</code> one of <code>id, name, price, created_at</code>. Any violation is a 400 with a clear message. It always adds <code>id</code> as a second sort key so paging is stable. Inactive products are included only if <code>include_inactive=true</code> <em>and</em> the caller is an admin.</p></div></li>
       <li class="be"><span class="lane">API</span><div class="step"><p><code>ProductSpecifications.matching</code> builds the WHERE clause with the JPA Criteria API. Each filter adds one condition, and all conditions are joined with AND:</p>
       <ul>
         <li><code>q</code>: <code>LIKE</code> on name, description or SKU, lowercased.</li>
-        <li>gender, category, brand, size, color: a join to the lookup table and <code>slug IN (…)</code>. A number is matched against the id. Comma-separated values mean "any of", so <code>size=M,L</code> is <code>slug IN ('m','l')</code>.</li>
+        <li>gender, category, brand: a join to the lookup table and <code>slug IN (…)</code>. A number is matched against the id. Comma-separated values mean "any of", so <code>brand=nike,puma</code> is <code>slug IN ('nike','puma')</code>.</li>
+        <li>size, color: an <code>EXISTS</code> subquery on <code>product_variants</code>, so a product matches if <em>any</em> of its variants has that size (or color). Same slug and id rules, so <code>size=M,L</code> means M or L.</li>
         <li><code>price_min</code>, <code>price_max</code>: compared with the list price, not the discounted one.</li>
-        <li><code>availability</code>: a correlated subquery that subtracts units in non-cancelled orders from <code>initial_quantity</code>.</li>
+        <li><code>availability</code>: two correlated subqueries, the sum of the variants' <code>initial_quantity</code> minus units in non-cancelled orders.</li>
       </ul></div></li>
       <li class="db"><span class="lane">DB</span><div class="step">
 <pre><code>SELECT p.* FROM products p
 JOIN genders g ON g.id = p.gender_id
 JOIN brands  b ON b.id = p.brand_id
-JOIN sizes   s ON s.id = p.size_id
-JOIN colors  c ON c.id = p.color_id
 WHERE p.active = 1
   AND g.slug IN ('women') AND b.slug IN ('tommy_hilfiger')
-  AND s.slug IN ('m')     AND c.slug IN ('red')
+  AND EXISTS (SELECT v.id FROM product_variants v JOIN sizes s ON s.id = v.size_id
+              WHERE v.product_id = p.id AND s.slug IN ('m'))
+  AND EXISTS (SELECT v.id FROM product_variants v JOIN colors c ON c.id = v.color_id
+              WHERE v.product_id = p.id AND c.slug IN ('red'))
   AND p.price &gt;= 20 AND p.price &lt;= 100
 ORDER BY p.id ASC
 LIMIT 12 OFFSET 0;
 <span class="c">-- plus SELECT COUNT(*) with the same WHERE when Spring Data needs totalElements</span>
 
 <span class="c">-- only when availability=out_of_stock (or in_stock with  &gt; 0):</span>
-  AND p.initial_quantity - (SELECT COALESCE(SUM(oi.quantity), 0)
+  AND (SELECT COALESCE(SUM(v.initial_quantity), 0) FROM product_variants v WHERE v.product_id = p.id)
+    - (SELECT COALESCE(SUM(oi.quantity), 0)
                             FROM order_items oi JOIN orders o ON o.id = oi.order_id
                             WHERE oi.product_id = p.id
                               AND o.status IN ('PENDING','CONFIRMED','SHIPPED','DELIVERED')) &lt;= 0</code></pre></div></li>
       <li class="be"><span class="lane">API</span><div class="step"><p><code>toResponses</code> adds live numbers for the whole page at once: <code>StockService.levelsOf</code> and <code>DiscountService.activePercentages</code>. When the lookups are read for the response (<code>LookupRef</code> with id, name, slug), Hibernate loads each distinct gender, brand and so on once per request.</p>
-<pre><code><span class="c">-- StockService: two grouped queries for all products on the page</span>
-SELECT oi.product_id, SUM(oi.quantity) FROM order_items oi JOIN orders o ON o.id = oi.order_id
-WHERE oi.product_id IN (7) AND o.status IN ('CONFIRMED','SHIPPED','DELIVERED') GROUP BY oi.product_id;
+<pre><code><span class="c">-- The variants of every product on the page, in one batch (hibernate.default_batch_fetch_size)</span>
+SELECT * FROM product_variants WHERE product_id IN (7);
+
+<span class="c">-- StockService: two grouped queries for all products on the page, per size and color</span>
+SELECT oi.product_id, oi.size_id, oi.color_id, SUM(oi.quantity) FROM order_items oi JOIN orders o ON o.id = oi.order_id
+WHERE oi.product_id IN (7) AND o.status IN ('CONFIRMED','SHIPPED','DELIVERED')
+GROUP BY oi.product_id, oi.size_id, oi.color_id;
 <span class="c">-- … same with o.status IN ('PENDING')</span>
 
 <span class="c">-- DiscountService: one query, then the highest percentage per product wins</span>
@@ -1146,11 +1160,15 @@ SELECT * FROM discounts WHERE product_id IN (7) AND active = 1
       <li class="http"><span class="lane">HTTP</span><div class="step">
 <pre><code>{ "content": [ { "id": 7, "sku": "TH-SHT-W-RED-M", "name": "Tommy Hilfiger Signature Polo Shirt",
                  "price": 69.00, "discountPercentage": 0, "finalPrice": 69.00,
-                 "gender": {"id": 2, "name": "Women", "slug": "women"}, "brand": {…}, "size": {…}, …,
+                 "gender": {"id": 2, "name": "Women", "slug": "women"}, "brand": {…}, …,
+                 "sizes": [{"id": 3, "name": "M", "slug": "m"}], "colors": [{"id": 3, "name": "Red", "slug": "red"}],
+                 "variants": [ { "id": 7, "size": {…M…}, "color": {…Red…}, "initialQuantity": 30,
+                                 "soldQuantity": 1, "currentQuantity": 29, "reservedQuantity": 0,
+                                 "availableQuantity": 29, "inStock": true } ],
                  "initialQuantity": 30, "soldQuantity": 1, "currentQuantity": 29,
                  "availableQuantity": 29, "inStock": true, "active": true } ],
   "page": 0, "pageSize": 12, "totalElements": 1, "totalPages": 1 }</code></pre></div></li>
-      <li class="fe"><span class="lane">UI</span><div class="step"><p>The page signal is set and the grid re-renders: "1 products found", one card per product. A discounted product shows the list price struck through, the final price and a "-25%" badge. The stock badge says "29 in stock" or "Out of stock". Add to cart is disabled when out of stock and hidden for staff. Previous and Next buttons call <code>search(page ± 1)</code>.</p></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>The page signal is set and the grid re-renders: "1 products found", one card per product. A discounted product shows the list price struck through, the final price and a "-25%" badge. Each card lists the sizes and colors. Customers see a simple stock badge: "In stock", "Only 3 left" (5 or fewer) or "Out of stock"; admins see the exact total, "29 in stock". A product with one variant has Add to cart (disabled when out of stock); a product with several has "Choose size and color", which opens the product page. Both are hidden for admins. Previous and Next buttons call <code>search(page ± 1)</code>.</p></div></li>
     </ol>
     <div class="effect"><h4>Database</h4><ul><li><span class="op read">READ</span> products, lookups, order_items + orders (sums), discounts. Search writes nothing.</li></ul></div>
     <div class="note"><b>Searches to show</b> (fresh database):
@@ -1168,19 +1186,24 @@ SELECT * FROM discounts WHERE product_id IN (7) AND active = 1
     <h3>Product page and real-time quantity</h3>
     <div class="meta"><span class="chip pub">public</span><span class="m get">GET</span><code>/api/products/{id}</code><span class="m get">GET</span><code>/api/products/{id}/discounts</code><span class="m get">GET</span><code>/api/products/{id}/quantity</code></div>
     <ol class="trace">
-      <li class="fe"><span class="lane">UI</span><div class="step"><p>Clicking a product name goes to <code>/products/16</code>. Because of <code>withComponentInputBinding()</code>, the <code>:id</code> route param arrives as the component input <code>id</code>. <code>ngOnInit</code> fires three requests in parallel.</p></div></li>
-      <li class="be"><span class="lane">API</span><div class="step"><p><b>Product:</b> <code>ProductService.get</code> loads it (404 if missing). An inactive product is a 404 for anyone who isn't staff. The response is the same <code>ProductResponse</code> as in search.</p></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>Clicking a product name goes to <code>/products/16</code>. Because of <code>withComponentInputBinding()</code>, the <code>:id</code> route param arrives as the component input <code>id</code>. <code>ngOnInit</code> loads the product and its discounts; only for an admin it also loads <code>/quantity</code>.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><b>Product:</b> <code>ProductService.get</code> loads it (404 if missing). An inactive product is a 404 for anyone who isn't an admin. The response is the same <code>ProductResponse</code> as in search.</p></div></li>
       <li class="be"><span class="lane">API</span><div class="step"><p><b>Discounts:</b> <code>DiscountService.forProduct</code> returns the product's whole discount history, newest start date first. Each entry carries <code>currentlyActive</code> (enabled and today is inside the date range) and the <code>discountedPrice</code>.</p></div></li>
       <li class="be"><span class="lane">API</span><div class="step"><p><b>Quantity:</b> <code>ProductService.quantity</code> → <code>StockService.levelOf</code>. The response uses snake_case names because of <code>@JsonProperty</code> on <code>QuantityResponse</code>, matching the assignment text.</p>
 <pre><code>{ "product_id": 16, "name": "Nike Windrunner Women's Jacket",
   "initial_quantity": 3, "sold_quantity": 1, "current_quantity": 2,
-  "reserved_quantity": 1, "available_quantity": 1, "in_stock": true }</code></pre></div></li>
+  "reserved_quantity": 1, "available_quantity": 1, "in_stock": true,
+  "variants": [ { "size": "M", "color": "Black", "initial_quantity": 3, "sold_quantity": 1,
+                  "current_quantity": 2, "reserved_quantity": 1, "available_quantity": 1, "in_stock": true } ] }</code></pre>
+      <p>The top-level numbers are totals; <code>variants</code> has the same numbers per size and color. Product #1, the Nike Dri-FIT T-Shirt, has five variants: S, M and L in Black, M and L in White.</p></div></li>
       <li class="db"><span class="lane">DB</span><div class="step">
 <pre><code>SELECT * FROM products WHERE id = 16;
 SELECT * FROM discounts WHERE product_id = 16 ORDER BY start_date DESC;
-SELECT oi.product_id, SUM(oi.quantity) … WHERE oi.product_id IN (16) AND o.status IN (…SOLD…) GROUP BY …;
-SELECT oi.product_id, SUM(oi.quantity) … WHERE oi.product_id IN (16) AND o.status IN ('PENDING') GROUP BY …;</code></pre></div></li>
-      <li class="fe"><span class="lane">UI</span><div class="step"><p>The page shows a details table, the "Real-time stock" table (Initial, Sold, Current, Reserved, Available), the discounts table with Active or Inactive, and for non-staff a quantity box with Add to cart. "Refresh stock" calls <code>/quantity</code> again, so you can show the numbers change after another user orders.</p></div></li>
+SELECT * FROM product_variants WHERE product_id = 16;
+SELECT oi.product_id, oi.size_id, oi.color_id, SUM(oi.quantity) … WHERE oi.product_id IN (16) AND o.status IN (…SOLD…) GROUP BY …;
+SELECT oi.product_id, oi.size_id, oi.color_id, SUM(oi.quantity) … WHERE oi.product_id IN (16) AND o.status IN ('PENDING') GROUP BY …;</code></pre></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p><b>Customers and guests</b> see a shop view: name, brand, category and gender, description, the price (struck-through list price, final price, "-25%" badge and "Offer ends Dec 24, 2026" when the discount has an end date), size buttons, color buttons (sizes and colors with nothing in stock are crossed out and disabled), a stock badge for the chosen size and color ("In stock", "Only 3 left" or "Out of stock"), a quantity box and Add to cart. No stock numbers, no discount history. The cart keeps one line per product, size and color.</p>
+      <p><b>Admins</b> see the SKU, the "Real-time stock" table with one row per size and color plus a Total row (Initial, Sold, Current, Reserved, Available) and a Refresh stock button, and the discount history with Active or Inactive. "Refresh stock" calls <code>/quantity</code> again, so you can show the numbers change after another user orders.</p></div></li>
     </ol>
     <div class="effect"><h4>Database</h4><ul><li><span class="op read">READ</span> only.</li></ul></div>
   </article>
@@ -1228,40 +1251,42 @@ sequenceDiagram
 </pre>
     </div>
     <ol class="trace">
-      <li class="fe"><span class="lane">UI</span><div class="step"><p>On <code>/cart</code>, only a logged-in customer sees the shipping address box and Place order; anyone else sees "Log in or register as a customer". <code>checkout()</code> disables the button (<code>placing</code> signal) and sends only product ids and quantities. Prices are never sent.</p></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>On <code>/cart</code>, only a logged-in customer sees the shipping address box and Place order; anyone else sees "Log in or register as a customer". <code>checkout()</code> disables the button (<code>placing</code> signal) and sends only product, size and color ids and quantities. Prices are never sent.</p></div></li>
       <li class="http"><span class="lane">HTTP</span><div class="step">
 <pre><code>POST /api/orders
 Authorization: Bearer eyJhbGciOiJIUzI1NiJ9…
 Content-Type: application/json
 
-{ "items": [ { "productId": 8, "quantity": 1 }, { "productId": 3, "quantity": 2 } ],
+{ "items": [ { "productId": 8, "sizeId": 5, "colorId": 5, "quantity": 1 },
+             { "productId": 3, "sizeId": 4, "colorId": 5, "quantity": 2 } ],
   "shippingAddress": "" }</code></pre></div></li>
-      <li class="be"><span class="lane">API</span><div class="step"><p>The token must be valid, <code>@PreAuthorize(hasRole('CUSTOMER'))</code> must pass, and <code>@Valid OrderRequest</code> requires 1–50 lines, each with a product id and a quantity from 1 to 100.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p>The token must be valid, <code>@PreAuthorize(hasRole('CUSTOMER'))</code> must pass, and <code>@Valid OrderRequest</code> requires 1–50 lines, each with a product id, a size id, a color id and a quantity from 1 to 100.</p></div></li>
       <li class="be"><span class="lane">API</span><div class="step"><p><code>OrderService.place</code>, in one <code>@Transactional</code> method:</p>
       <ol>
         <li>Finds the client from the <code>uid</code> claim (<code>CurrentUser.id()</code>). No client row → 400.</li>
-        <li>Merges repeated lines for the same product into one quantity.</li>
+        <li>Merges repeated lines for the same product, size and color into one quantity.</li>
         <li><b>Locks</b> the product rows with <code>findAllByIdForUpdate</code> (<code>@Lock(PESSIMISTIC_WRITE)</code>, ordered by id). A missing id → 404.</li>
-        <li>Calculates stock and today's discounts for those products.</li>
-        <li>For each product: inactive → 400 "is no longer available". Quantity above available → <b>409</b> "Insufficient stock for 'Nike Windrunner Women's Jacket': requested 2, available 1".</li>
+        <li>Calculates stock per variant and today's discounts for those products.</li>
+        <li>For each line: inactive product → 400 "is no longer available". A size and color the product isn't sold in → 400. Quantity above that variant's available stock → <b>409</b> "Insufficient stock for 'Nike Windrunner Women's Jacket' (M / Black): requested 2, available 1".</li>
         <li>Freezes the price: <code>unitPrice = applyDiscount(price, discount)</code>, <code>lineTotal = unitPrice × quantity</code>, and copies the discount percentage.</li>
         <li>Shipping address: the one typed, or the client's address joined as "address, postal code, city, country" when left empty.</li>
         <li>Saves the order with status PENDING. The items are saved with it through <code>cascade = ALL</code>.</li>
       </ol></div></li>
       <li class="db"><span class="lane">DB</span><div class="step">
-<pre><code>SELECT * FROM clients WHERE user_id = 4;                              <span class="c">-- john → client 1</span>
+<pre><code>SELECT * FROM clients WHERE user_id = 2;                              <span class="c">-- john → client 1</span>
 SELECT * FROM products WHERE id IN (3, 8) ORDER BY id FOR UPDATE;      <span class="c">-- lock</span>
-SELECT oi.product_id, SUM(oi.quantity) … status IN ('CONFIRMED','SHIPPED','DELIVERED') …;
-SELECT oi.product_id, SUM(oi.quantity) … status IN ('PENDING') …;
+SELECT * FROM product_variants WHERE product_id IN (3, 8);
+SELECT oi.product_id, oi.size_id, oi.color_id, SUM(oi.quantity) … status IN ('CONFIRMED','SHIPPED','DELIVERED') …;
+SELECT oi.product_id, oi.size_id, oi.color_id, SUM(oi.quantity) … status IN ('PENDING') …;
 SELECT * FROM discounts WHERE product_id IN (3, 8) AND active = 1 AND start_date &lt;= :today
   AND (end_date IS NULL OR end_date &gt;= :today);                       <span class="c">-- 25% on #8, none on #3</span>
 
 INSERT INTO orders (client_id, status, total_amount, shipping_address, created_at, updated_at)
   VALUES (1, 'PENDING', 291.73, 'Rruga Agim Ramadani 15, 10000, Prishtina, Kosovo', NOW(6), NOW(6));
-INSERT INTO order_items (order_id, product_id, quantity, unit_price, discount_percentage, line_total)
-  VALUES (19, 8, 1, 141.75, 25.00, 141.75);
-INSERT INTO order_items (order_id, product_id, quantity, unit_price, discount_percentage, line_total)
-  VALUES (19, 3, 2,  74.99,  0.00, 149.98);
+INSERT INTO order_items (order_id, product_id, size_id, color_id, quantity, unit_price, discount_percentage, line_total)
+  VALUES (19, 8, 5, 5, 1, 141.75, 25.00, 141.75);   <span class="c">-- XL / Navy</span>
+INSERT INTO order_items (order_id, product_id, size_id, color_id, quantity, unit_price, discount_percentage, line_total)
+  VALUES (19, 3, 4, 5, 2,  74.99,  0.00, 149.98);   <span class="c">-- L / Navy</span>
 COMMIT;                                                                 <span class="c">-- locks released</span></code></pre></div></li>
       <li class="http"><span class="lane">HTTP</span><div class="step">
 <pre><code>201 Created
@@ -1270,7 +1295,7 @@ COMMIT;                                                                 <span cl
   "shippingAddress": "Rruga Agim Ramadani 15, 10000, Prishtina, Kosovo",
   "createdAt": "…", "updatedAt": "…",
   "items": [ { "id": 33, "productId": 8, "productName": "Tommy Hilfiger Padded Puffer Jacket",
-               "sku": "TH-JKT-M-NVY-XL", "quantity": 1, "unitPrice": 141.75,
+               "sku": "TH-JKT-M-NVY-XL", "size": "XL", "color": "Navy", "quantity": 1, "unitPrice": 141.75,
                "discountPercentage": 25.00, "lineTotal": 141.75 },
              { "id": 34, "productId": 3, … "quantity": 2, "unitPrice": 74.99, "lineTotal": 149.98 } ] }</code></pre></div></li>
       <li class="fe"><span class="lane">UI</span><div class="step"><p><code>cart.clear()</code> empties the cart and <code>localStorage</code>, then the router opens <code>/orders?placed=19</code>. <code>MyOrdersPage</code> receives <code>placed</code> as an input and shows "Order #19 was placed successfully." On error the message appears in red and the button is enabled again.</p></div></li>
@@ -1290,7 +1315,7 @@ COMMIT;                                                                 <span cl
       <tr><td>400</td><td>empty cart, quantity 0 or over 100</td><td>Validation failed, with <code>fieldErrors</code></td></tr>
       <tr><td>400</td><td>product deactivated after it was added to the cart</td><td>Product '…' is no longer available</td></tr>
       <tr><td>401</td><td>token expired</td><td>Invalid or expired token. The interceptor logs out and opens <code>/login</code></td></tr>
-      <tr><td>403</td><td>a staff token</td><td>You do not have permission… (the UI never offers checkout to staff)</td></tr>
+      <tr><td>403</td><td>an admin token</td><td>You do not have permission… (the UI never offers checkout to admins)</td></tr>
       <tr><td>404</td><td>product id that doesn't exist</td><td>Product 99 not found</td></tr>
       <tr><td>409</td><td>not enough stock</td><td>Insufficient stock for '…': requested 2, available 1</td></tr>
     </table></div>
@@ -1304,7 +1329,7 @@ COMMIT;                                                                 <span cl
       <li class="fe"><span class="lane">UI</span><div class="step"><p><code>roleGuard(['CUSTOMER'])</code> protects <code>/orders</code>. <code>ngOnInit</code> calls <code>api.myOrders()</code>.</p></div></li>
       <li class="be"><span class="lane">API</span><div class="step"><p><code>myOrders</code> finds the client from the token's <code>uid</code> and returns its orders, newest first, each with its items. A customer can't ask for someone else's list, because the client id never comes from the request.</p></div></li>
       <li class="db"><span class="lane">DB</span><div class="step">
-<pre><code>SELECT * FROM clients WHERE user_id = 4;
+<pre><code>SELECT * FROM clients WHERE user_id = 2;
 SELECT * FROM orders WHERE client_id = 1 ORDER BY created_at DESC;
 SELECT * FROM order_items WHERE order_id = ?;   <span class="c">-- per order, loaded while building the response</span></code></pre></div></li>
       <li class="fe"><span class="lane">UI</span><div class="step"><p>Each order is a card with status badge, date, total, item table (quantity, unit price, discount %, line total) and shipping address. PENDING orders get a Cancel button.</p></div></li>
@@ -1323,9 +1348,9 @@ SELECT * FROM order_items WHERE order_id = ?;   <span class="c">-- per order, lo
   <!-- ---------------- Status -->
   <article class="flow" id="flow-status">
     <h3>Order management and status workflow</h3>
-    <div class="meta"><span class="chip role">ADMIN</span><span class="chip role">ADVANCED_USER</span><span class="m get">GET</span><code>/api/orders</code><span class="m patch">PATCH</span><code>/api/orders/{id}/status</code><span class="path">admin-orders.ts → OrderService.list / updateStatus</span></div>
+    <div class="meta"><span class="chip role">ADMIN</span><span class="m get">GET</span><code>/api/orders</code><span class="m patch">PATCH</span><code>/api/orders/{id}/status</code><span class="path">admin-orders.ts → OrderService.list / updateStatus</span></div>
     <ol class="trace">
-      <li class="fe"><span class="lane">UI</span><div class="step"><p>Admin → Orders (route guarded for ADMIN and ADVANCED_USER). <code>load(0)</code> calls <code>GET /api/orders?page=0&amp;page_size=20</code>. Picking a status in the dropdown adds <code>status=PENDING</code>.</p></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>Admin → Orders (the whole admin area is guarded for ADMIN). <code>load(0)</code> calls <code>GET /api/orders?page=0&amp;page_size=20</code>. Picking a status in the dropdown adds <code>status=PENDING</code>.</p></div></li>
       <li class="be"><span class="lane">API</span><div class="step"><p><code>OrderService.list</code> builds a Specification from the optional filters <code>status</code>, <code>client_id</code>, <code>from</code>, <code>to</code> and returns a page sorted by <code>created_at</code> then <code>id</code>, newest first.</p></div></li>
       <li class="db"><span class="lane">DB</span><div class="step">
 <pre><code>SELECT * FROM orders WHERE status = 'PENDING' ORDER BY created_at DESC, id DESC LIMIT 20 OFFSET 0;</code></pre></div></li>
@@ -1348,54 +1373,60 @@ UPDATE orders SET status = 'CONFIRMED', updated_at = NOW(6), … WHERE id = 19; 
   <!-- ---------------- Product create/edit -->
   <article class="flow" id="flow-product">
     <h3>Create and edit a product</h3>
-    <div class="meta"><span class="chip role">staff</span><span class="m post">POST</span><code>/api/products</code><span class="m put">PUT</span><code>/api/products/{id}</code><span class="path">admin-products.ts → ProductController → ProductService.create / update</span></div>
+    <div class="meta"><span class="chip role">ADMIN</span><span class="m post">POST</span><code>/api/products</code><span class="m put">PUT</span><code>/api/products/{id}</code><span class="path">admin-products.ts → ProductController → ProductService.create / update</span></div>
     <ol class="trace">
-      <li class="fe"><span class="lane">UI</span><div class="step"><p>Admin → Products loads the five lookup lists for the dropdowns and the full product list with <code>searchProducts({ include_inactive: true, page_size: 100 })</code>, so staff also see deactivated products (greyed out, "inactive" badge). The form has SKU, name, price, initial quantity, the five lookups (by id), active and description. Edit fills the form from a row; Save sends POST for a new product or PUT for an existing one.</p></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>Admin → Products loads the five lookup lists for the dropdowns and the full product list with <code>searchProducts({ include_inactive: true, page_size: 100 })</code>, so admins also see deactivated products (greyed out, "inactive" badge). The form has SKU, name, price, gender, category, brand, active, description, and a <b>Sizes and colors</b> list: one row per variant with a size dropdown, a color dropdown and a quantity, plus "Add size / color" and Remove. Edit fills the form from a row; Save sends POST for a new product or PUT for an existing one.</p></div></li>
       <li class="http"><span class="lane">HTTP</span><div class="step">
 <pre><code>POST /api/products
 { "sku": "NIKE-HD-M-BLK-L", "name": "Nike Club Hoodie", "description": "Brushed fleece hoodie",
-  "price": 64.99, "initialQuantity": 50,
-  "genderId": 1, "categoryId": 6, "brandId": 1, "sizeId": 4, "colorId": 1,
+  "price": 64.99, "genderId": 1, "categoryId": 6, "brandId": 1,
+  "variants": [ { "sizeId": 3, "colorId": 1, "initialQuantity": 30 },
+                { "sizeId": 4, "colorId": 1, "initialQuantity": 20 },
+                { "sizeId": 4, "colorId": 7, "initialQuantity": 15 } ],
   "imageUrl": null, "active": true }</code></pre></div></li>
-      <li class="be"><span class="lane">API</span><div class="step"><p><code>@PreAuthorize(STAFF)</code>. <code>@Valid ProductRequest</code>: SKU and name required, price ≥ 0 with at most 2 decimals, initial quantity ≥ 0, all five lookup ids present.</p></div></li>
-      <li class="be"><span class="lane">API</span><div class="step"><p><b>Create:</b> SKU must be unique (409 "A product with SKU … already exists"). Each lookup id is loaded; a missing one is 400 "Brand 99 does not exist". The product is saved.</p>
-      <p><b>Update:</b> SKU must be unique among the other products. The new initial quantity can't be lower than units already sold or reserved (400 "initialQuantity cannot be lower than the 2 units already sold or reserved"). The fields are copied onto the loaded entity; Hibernate writes the UPDATE at commit, and <code>@PreUpdate</code> sets <code>updated_at</code>.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><code>@PreAuthorize(ADMIN)</code>. <code>@Valid ProductRequest</code>: SKU and name required, price ≥ 0 with at most 2 decimals, gender, category and brand ids present, 1–100 variants, each with a size id, a color id and a quantity ≥ 0.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><b>Create:</b> SKU must be unique (409 "A product with SKU … already exists"). Each lookup id is loaded; a missing one is 400 "Brand 99 does not exist". The same size and color twice is 400 "L / Black is listed more than once". The product is saved with its variants.</p>
+      <p><b>Update:</b> SKU must be unique among the other products. Variants are matched by size and color (<code>ProductService.applyVariants</code>): new combinations are added, existing ones get the new quantity, missing ones are removed. A quantity can't be lower than that variant's units already sold or reserved (400 "initialQuantity of M / Black cannot be lower than the 8 units already sold or reserved"), and a variant with sold or reserved units can't be removed (400 "M / Black has 8 units sold or reserved and cannot be removed; set its quantity to 8 to stop selling it"). The fields are copied onto the loaded entity; Hibernate writes the UPDATE at commit, and <code>@PreUpdate</code> sets <code>updated_at</code>.</p></div></li>
       <li class="db"><span class="lane">DB</span><div class="step">
 <pre><code>SELECT … FROM products WHERE sku = 'NIKE-HD-M-BLK-L';            <span class="c">-- uniqueness</span>
 SELECT * FROM genders WHERE id = 1;  <span class="c">-- and categories, brands, sizes, colors</span>
-INSERT INTO products (sku, name, description, price, initial_quantity, gender_id, category_id,
-                      brand_id, size_id, color_id, image_url, active, created_at, updated_at)
-  VALUES ('NIKE-HD-M-BLK-L', 'Nike Club Hoodie', 'Brushed fleece hoodie', 64.99, 50, 1, 6, 1, 4, 1, NULL, 1, NOW(6), NOW(6));
-<span class="c">-- edit instead:  UPDATE products SET sku=…, name=…, price=…, …, updated_at=NOW(6) WHERE id = 19;</span></code></pre></div></li>
+INSERT INTO products (sku, name, description, price, gender_id, category_id, brand_id,
+                      image_url, active, created_at, updated_at)
+  VALUES ('NIKE-HD-M-BLK-L', 'Nike Club Hoodie', 'Brushed fleece hoodie', 64.99, 1, 6, 1, NULL, 1, NOW(6), NOW(6));
+INSERT INTO product_variants (product_id, size_id, color_id, initial_quantity) VALUES (19, 3, 1, 30);
+INSERT INTO product_variants (product_id, size_id, color_id, initial_quantity) VALUES (19, 4, 1, 20);
+INSERT INTO product_variants (product_id, size_id, color_id, initial_quantity) VALUES (19, 4, 7, 15);
+<span class="c">-- edit instead:  UPDATE products SET … WHERE id = 19; plus INSERT, UPDATE or DELETE on product_variants</span></code></pre></div></li>
       <li class="fe"><span class="lane">UI</span><div class="step"><p>The response is the full <code>ProductResponse</code>. The page shows "Saved "Nike Club Hoodie"", clears the form and reloads the list.</p></div></li>
     </ol>
     <div class="effect"><h4>Database after this flow</h4><ul>
-      <li><span class="op ins">INSERT</span> one row in <code>products</code> (create), or <span class="op upd">UPDATE</span> one row (edit)</li>
+      <li><span class="op ins">INSERT</span> one row in <code>products</code> and one per variant in <code>product_variants</code> (create)</li>
+      <li><span class="op upd">UPDATE</span> the product, and insert, update or delete its variants (edit)</li>
     </ul></div>
   </article>
 
   <!-- ---------------- Adjust stock -->
   <article class="flow" id="flow-stock-adjust">
     <h3>Adjust stock</h3>
-    <div class="meta"><span class="chip role">staff</span><span class="m patch">PATCH</span><code>/api/products/{id}/stock</code><span class="path">admin-products.ts → ProductService.adjustStock</span></div>
+    <div class="meta"><span class="chip role">ADMIN</span><span class="m patch">PATCH</span><code>/api/products/{id}/stock</code><span class="path">admin-products.ts → ProductService.adjustStock</span></div>
     <ol class="trace">
-      <li class="fe"><span class="lane">UI</span><div class="step"><p>The "Adjust stock" column has a number box. Type <code>20</code> to add 20 units or <code>-5</code> to remove 5, then Apply.</p></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>Each product row shows available / initial stock in total and per size and color, and the actions Stock, Discount, Edit and Delete. <b>Stock</b> opens a panel under the row with a size / color dropdown and a number box. Pick M / Black, type <code>20</code> to add 20 units or <code>-5</code> to remove 5, then Apply. Only one panel is open at a time.</p></div></li>
       <li class="http"><span class="lane">HTTP</span><div class="step"><pre><code>PATCH /api/products/16/stock
-{ "adjustment": 20 }</code></pre></div></li>
-      <li class="be"><span class="lane">API</span><div class="step"><p><code>adjustStock</code>: new initial = old initial + adjustment. It must stay at or above units sold or reserved, otherwise 400 "Stock cannot go below the 2 units already sold or reserved". It returns the fresh quantity numbers.</p></div></li>
-      <li class="db"><span class="lane">DB</span><div class="step"><pre><code>UPDATE products SET initial_quantity = 23, updated_at = NOW(6) WHERE id = 16;</code></pre></div></li>
-      <li class="fe"><span class="lane">UI</span><div class="step"><p>Message: "Stock of "Nike Windrunner Women's Jacket" is now 23 (available 21)". The list reloads.</p></div></li>
+{ "sizeId": 3, "colorId": 1, "adjustment": 20 }</code></pre></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><code>adjustStock</code> finds the variant (a size and color the product doesn't have → 400). New initial = old initial + adjustment. It must stay at or above that variant's units sold or reserved, otherwise 400 "Stock of M / Black cannot go below the 2 units already sold or reserved". It returns the fresh quantity numbers.</p></div></li>
+      <li class="db"><span class="lane">DB</span><div class="step"><pre><code>UPDATE product_variants SET initial_quantity = 23 WHERE id = 16;</code></pre></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>Message: "Stock of "Nike Windrunner Women's Jacket" M / Black is now 23 (available 21)". The list reloads.</p></div></li>
     </ol>
-    <div class="effect"><h4>Database after this flow</h4><ul><li><span class="op upd">UPDATE</span> <code>products.initial_quantity</code>. This is the only way stock goes up.</li></ul></div>
+    <div class="effect"><h4>Database after this flow</h4><ul><li><span class="op upd">UPDATE</span> <code>product_variants.initial_quantity</code> of one variant. This is the only way stock goes up.</li></ul></div>
   </article>
 
   <!-- ---------------- Delete product -->
   <article class="flow" id="flow-delete">
     <h3>Delete or deactivate a product</h3>
-    <div class="meta"><span class="chip role">ADMIN</span><span class="chip role">ADVANCED_USER</span><span class="m del">DELETE</span><code>/api/products/{id}</code><span class="path">admin-products.ts → ProductService.delete</span></div>
+    <div class="meta"><span class="chip role">ADMIN</span><span class="m del">DELETE</span><code>/api/products/{id}</code><span class="path">admin-products.ts → ProductService.delete</span></div>
     <ol class="trace">
-      <li class="fe"><span class="lane">UI</span><div class="step"><p>The Delete link only shows for ADMIN and ADVANCED_USER. A browser <code>confirm()</code> asks "Delete "…"?" first.</p></div></li>
-      <li class="be"><span class="lane">API</span><div class="step"><p><code>@PreAuthorize(ADMIN_OR_ADVANCED)</code>; a simple user's token gets 403. If any order item references the product, it is <b>deactivated</b> and the message says so. Otherwise it is deleted for real.</p></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>Each row has a Delete link. A browser <code>confirm()</code> asks "Delete "…"?" first.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><code>@PreAuthorize(ADMIN)</code>; a customer's token gets 403. If any order item references the product, it is <b>deactivated</b> and the message says so. Otherwise it is deleted for real.</p></div></li>
       <li class="db"><span class="lane">DB</span><div class="step"><pre><code>SELECT … FROM order_items WHERE product_id = 1 LIMIT 1;     <span class="c">-- existsByProductId</span>
 UPDATE products SET active = 0, updated_at = NOW(6) WHERE id = 1;   <span class="c">-- it has orders</span>
 <span class="c">-- or, for a product never ordered:</span>
@@ -1411,36 +1442,46 @@ DELETE FROM products WHERE id = 19;</code></pre></div></li>
 
   <!-- ---------------- Discount -->
   <article class="flow" id="flow-discount">
-    <h3>Apply a discount</h3>
-    <div class="meta"><span class="chip role">ADMIN</span><span class="m post">POST</span><code>/api/products/{id}/discounts</code><span class="path">admin-products.ts → DiscountController.create → DiscountService.create</span></div>
+    <h3>Apply, schedule, lower or remove a discount</h3>
+    <div class="meta"><span class="chip role">ADMIN</span><span class="m get">GET</span><code>/api/products/{id}/discounts</code><span class="m put">PUT</span><code>/api/discounts/{id}</code><span class="m post">POST</span><code>/api/products/{id}/discounts</code><span class="path">admin-products.ts → DiscountController → DiscountService</span></div>
     <ol class="trace">
-      <li class="fe"><span class="lane">UI</span><div class="step"><p>Only admins see the Discount column. Type a percentage (1–99) and Apply. The UI sends the description "Admin discount" and no end date.</p></div></li>
-      <li class="http"><span class="lane">HTTP</span><div class="step"><pre><code>POST /api/products/10/discounts
-{ "percentage": 20, "description": "Admin discount", "endDate": null }</code></pre></div></li>
-      <li class="be"><span class="lane">API</span><div class="step"><p><code>@PreAuthorize(ADMIN)</code>. Validation: percentage between 0.01 and 99.99. <code>DiscountService.create</code> checks the product exists, records <code>created_by</code> from the token's username, defaults <code>start_date</code> to today, rejects an end date before the start (400), and defaults <code>active</code> to true.</p></div></li>
-      <li class="db"><span class="lane">DB</span><div class="step"><pre><code>INSERT INTO discounts (product_id, percentage, description, start_date, end_date, active, created_by, created_at)
-  VALUES (10, 20.00, 'Admin discount', '2026-12-04', NULL, 1, 'admin', NOW(6));</code></pre></div></li>
-      <li class="http"><span class="lane">HTTP</span><div class="step"><p><code>201</code> with the discount, including <code>originalPrice: 89.99</code>, <code>discountedPrice: 71.99</code> and <code>currentlyActive: true</code>.</p></div></li>
-      <li class="fe"><span class="lane">UI</span><div class="step"><p>"20% discount applied to "Levi's 501 Original Jeans"". The list reloads with the new final price and a "-20%" badge.</p></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p><b>Discount</b> in a product row opens a panel under it, in one line: a percentage box (1–99), optional <b>From</b> and <b>To</b> date pickers, Apply, and "Remove current -12%" when the product has a discount today. Empty From means today, empty To means no end date. If To is before From, the page shows an error and sends nothing.</p></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p><b>Apply replaces the current discount</b> (<code>discount(p)</code> → <code>endActiveDiscounts</code>). It loads the product's discounts and picks those with <code>currentlyActive: true</code>. If From is today or empty, it switches them off. If From is in the future, it sets their end date to the day before From, so today's price holds until the new discount starts. Then it posts the new discount.</p></div></li>
+      <li class="http"><span class="lane">HTTP</span><div class="step"><pre><code>GET  /api/products/10/discounts
+PUT  /api/discounts/7   { "percentage": 20, "description": "Admin discount", "startDate": "2026-12-01", "endDate": null, "active": false }
+POST /api/products/10/discounts
+     { "percentage": 10, "description": "Admin discount", "startDate": null, "endDate": null }
+
+<span class="c">-- Scheduled: From 2026-12-20, To 2026-12-27</span>
+PUT  /api/discounts/7   { …, "endDate": "2026-12-19", "active": true }
+POST /api/products/10/discounts
+     { "percentage": 30, "description": "Admin discount", "startDate": "2026-12-20", "endDate": "2026-12-27" }</code></pre></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><code>@PreAuthorize(ADMIN)</code>. Validation: percentage between 0.01 and 99.99. <code>DiscountService.create</code> and <code>update</code> check the product exists, default <code>start_date</code> to today, reject an end date before the start (400), and default <code>active</code> to true. Create also records <code>created_by</code> from the token's username.</p></div></li>
+      <li class="db"><span class="lane">DB</span><div class="step"><pre><code>SELECT … FROM discounts WHERE product_id = 10 ORDER BY start_date DESC;
+UPDATE discounts SET percentage = 20.00, start_date = '2026-12-01', end_date = NULL, active = 0 WHERE id = 7;
+INSERT INTO discounts (product_id, percentage, description, start_date, end_date, active, created_by, created_at)
+  VALUES (10, 10.00, 'Admin discount', '2026-12-04', NULL, 1, 'admin', NOW(6));</code></pre></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>"10% discount on "Levi's 501 Original Jeans" from 2026-12-04, no end date". The list reloads with the new final price and badge. <b>Remove</b> does only the first two steps: it switches the active discounts off and the full price comes back.</p></div></li>
     </ol>
     <div class="effect"><h4>Database after this flow</h4><ul>
-      <li><span class="op ins">INSERT</span> one row in <code>discounts</code></li>
-      <li><span class="op none">EFFECT</span> nothing on <code>products</code> changes. Every later read calculates the final price from the highest discount active today. Orders already placed keep their old price; new orders copy the discounted price into <code>order_items</code>.</li>
+      <li><span class="op upd">UPDATE</span> the product's discounts that were active today (switched off, or given an end date)</li>
+      <li><span class="op ins">INSERT</span> one row in <code>discounts</code> (not for Remove)</li>
+      <li><span class="op none">EFFECT</span> nothing on <code>products</code> changes. Every read calculates the final price from the highest discount whose dates include today and whose <code>active</code> is true. Old rows stay, so the product page shows the full history. Orders already placed keep their old price.</li>
     </ul></div>
-    <p class="small muted">Changing or removing a discount is API-only: <code>PUT /api/discounts/{id}</code> (for example <code>"active": false</code> or an end date) and <code>DELETE /api/discounts/{id}</code>, both ADMIN. There is no button for them in the UI.</p>
+    <p class="small muted">The page never deletes a discount. <code>DELETE /api/discounts/{id}</code> (ADMIN) exists for Swagger. A scheduled discount that hasn't started yet has no Remove link; it shows in the product page's history.</p>
   </article>
 
   <!-- ---------------- Catalog -->
   <article class="flow" id="flow-catalog">
     <h3>Catalog lookups</h3>
-    <div class="meta"><span class="chip role">staff</span><span class="m get">GET</span><span class="m post">POST</span><span class="m put">PUT</span><span class="m del">DELETE</span><code>/api/{categories|brands|sizes|colors|genders}</code><span class="path">admin-catalog.ts → CategoryController, BrandController, …</span></div>
+    <div class="meta"><span class="chip role">ADMIN</span><span class="m get">GET</span><span class="m post">POST</span><span class="m put">PUT</span><span class="m del">DELETE</span><code>/api/{categories|brands|sizes|colors|genders}</code><span class="path">admin-catalog.ts → CategoryController, BrandController, …</span></div>
     <ol class="trace">
       <li class="fe"><span class="lane">UI</span><div class="step"><p>Admin → Catalog. A dropdown picks the table; changing it reloads the list. The table shows id, name, slug ("used in search") and the extra field. The add row shows a description box for categories and brands, a hex code for colors, a sort order for sizes.</p></div></li>
       <li class="be"><span class="lane">API</span><div class="step"><p>Each of the five tables has its own full stack: <code>CategoryController</code> → <code>CategoryService</code> → <code>CategoryRepository</code>, with <code>CategoryRequest</code> and <code>CategoryResponse</code> records, and the same for genders, brands, sizes and colors. Every controller writes out its five endpoints (list, get, create, update, delete); nothing is inherited. Lists are sorted by name with <code>findAllByOrderByNameAsc</code>; sizes by sort order with <code>findAllByOrderBySortOrderAscNameAsc</code>, so they show XS, S, M, L.</p></div></li>
       <li class="http"><span class="lane">HTTP</span><div class="step"><pre><code>POST /api/categories
 { "name": "Hats", "description": "Caps and beanies" }</code></pre></div></li>
-      <li class="be"><span class="lane">API</span><div class="step"><p>Create (staff): <code>CategoryService.create</code> checks that no category has the slug of the new name yet (409 "Category 'Hats' already exists"). <code>setName</code> also sets the slug. Each type has its own request record: <code>CategoryRequest</code> and <code>BrandRequest</code> take a description, <code>SizeRequest</code> a sort order, <code>ColorRequest</code> a hex code checked against <code>^#[0-9A-Fa-f]{6}$</code>, and <code>GenderRequest</code> only a name.</p>
-      <p>Delete (ADMIN, ADVANCED): <code>CategoryService.delete</code> first counts the products that use the category (<code>productRepository.countByCategoryId</code>). If any do, it refuses with 409 "Category 'Jackets' is used by 4 product(s) and cannot be deleted" and deletes nothing. Otherwise the row is deleted. The foreign keys are still there as a safety net.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p>Create (ADMIN): <code>CategoryService.create</code> checks that no category has the slug of the new name yet (409 "Category 'Hats' already exists"). <code>setName</code> also sets the slug. Each type has its own request record: <code>CategoryRequest</code> and <code>BrandRequest</code> take a description, <code>SizeRequest</code> a sort order, <code>ColorRequest</code> a hex code checked against <code>^#[0-9A-Fa-f]{6}$</code>, and <code>GenderRequest</code> only a name.</p>
+      <p>Delete (ADMIN): <code>CategoryService.delete</code> first counts the products that use the category (<code>productRepository.countByCategoryId</code>). If any do, it refuses with 409 "Category 'Jackets' is used by 4 product(s) and cannot be deleted" and deletes nothing. Otherwise the row is deleted. The foreign keys are still there as a safety net.</p></div></li>
       <li class="db"><span class="lane">DB</span><div class="step"><pre><code>INSERT INTO categories (name, slug, description) VALUES ('Hats', 'hats', 'Caps and beanies');
 SELECT count(*) FROM products WHERE category_id = 4;   <span class="c">-- Jackets: 4 products → 409, nothing deleted</span>
 SELECT count(*) FROM products WHERE category_id = 7;   <span class="c">-- Hats: 0 products</span>
@@ -1449,13 +1490,13 @@ DELETE FROM categories WHERE id = 7;</code></pre></div></li>
     <div class="effect"><h4>Database after this flow</h4><ul>
       <li><span class="op ins">INSERT</span> one lookup row with its slug, or <span class="op dlt">DELETE</span> one that no product uses</li>
     </ul></div>
-    <p class="small muted">Renaming (<code>PUT /api/{resource}/{id}</code>, staff) exists in the API but has no button.</p>
+    <p class="small muted">Renaming (<code>PUT /api/{resource}/{id}</code>, ADMIN) exists in the API but has no button.</p>
   </article>
 
   <!-- ---------------- Reports -->
   <article class="flow" id="flow-reports">
     <h3>Reports</h3>
-    <div class="meta"><span class="chip role">ADMIN</span><span class="chip role">ADVANCED_USER</span><span class="m get">GET</span><code>/api/reports/summary</code><span class="m get">GET</span><code>/api/reports/earnings</code><span class="m get">GET</span><code>/api/reports/top-products</code></div>
+    <div class="meta"><span class="chip role">ADMIN</span><span class="m get">GET</span><code>/api/reports/summary</code><span class="m get">GET</span><code>/api/reports/earnings</code><span class="m get">GET</span><code>/api/reports/top-products</code></div>
     <ol class="trace">
       <li class="fe"><span class="lane">UI</span><div class="step"><p>Opening Admin → Reports fires three requests: <code>summary</code>, <code>top-products?limit=10</code> and <code>earnings?period=daily</code>. Switching the dropdown to Monthly calls <code>earnings?period=monthly</code>.</p></div></li>
       <li class="be"><span class="lane">API</span><div class="step"><p><b>Summary</b> (<code>ReportService.summary</code>, read only): a count per status, total revenue of all confirmed, shipped and delivered orders, the number of active products and clients, and every active product with 5 or fewer available units, lowest first.</p></div></li>
@@ -1488,7 +1529,7 @@ INSERT INTO reports (type, parameters, generated_by, generated_at, data)
       <li><span class="op ins">INSERT</span> one row in <code>reports</code> per earnings or top-products request. Opening the tab adds two rows (EARNINGS_DAILY and TOP_PRODUCTS); switching to Monthly adds an EARNINGS_MONTHLY row.</li>
       <li><span class="op read">READ</span> the summary only reads.</li>
     </ul></div>
-    <div class="note"><b>Fresh-database numbers:</b> revenue €2,053.52 from 15 orders; 18 orders in total (PENDING 2, CONFIRMED 2, SHIPPED 2, DELIVERED 11, CANCELLED 1); 18 active products; 2 clients; low stock: Adidas Kids 3-Stripes T-Shirt (0) and Nike Windrunner (1); top seller of the last 30 days: Adidas Kids 3-Stripes T-Shirt, 6 units, €107.94. Revenue counts only orders a staff member confirmed; PENDING orders are not money yet.</div>
+    <div class="note"><b>Fresh-database numbers:</b> revenue €2,053.52 from 15 orders; 18 orders in total (PENDING 2, CONFIRMED 2, SHIPPED 2, DELIVERED 11, CANCELLED 1); 18 active products; 2 clients; low stock (checked per size and color): Adidas Kids 3-Stripes T-Shirt S / Blue (0) and Nike Windrunner M / Black (1); top seller of the last 30 days: Adidas Kids 3-Stripes T-Shirt, 6 units, €107.94. Revenue counts only orders an admin confirmed; PENDING orders are not money yet.</div>
   </article>
 
   <!-- ---------------- Users -->
@@ -1496,28 +1537,26 @@ INSERT INTO reports (type, parameters, generated_by, generated_at, data)
     <h3>Users and roles</h3>
     <div class="meta"><span class="chip role">ADMIN</span><span class="m get">GET</span><code>/api/users</code>, <code>/api/roles</code><span class="m post">POST</span><span class="m put">PUT</span><span class="m del">DELETE</span><code>/api/users/{id}</code><span class="path">admin-users.ts → UserController → UserService</span></div>
     <ol class="trace">
-      <li class="fe"><span class="lane">UI</span><div class="step"><p>Admin → Users (ADMIN only) loads users and roles. The New user form has username, email, password and a role dropdown (default SIMPLE_USER). The table has a role dropdown for staff users other than yourself, an Enabled checkbox (locked for your own row) and Delete (hidden on your own row).</p></div></li>
-      <li class="http"><span class="lane">HTTP</span><div class="step"><pre><code>POST /api/users     { "username": "maria", "email": "maria@webstore.com", "password": "maria123", "role": "SIMPLE_USER" }
-PUT  /api/users/6   { "role": "ADVANCED_USER" }      <span class="c">-- role dropdown</span>
-PUT  /api/users/6   { "enabled": false }             <span class="c">-- checkbox</span>
-DELETE /api/users/6</code></pre></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>Admin → Users (ADMIN only) loads users and roles. The New user form has username, email, password and a role dropdown (ADMIN or CUSTOMER, default ADMIN). The table shows each user's role as plain text, because a role can't be changed, plus an Enabled checkbox (locked for your own row) and Delete (hidden on your own row).</p></div></li>
+      <li class="http"><span class="lane">HTTP</span><div class="step"><pre><code>POST /api/users     { "username": "maria", "email": "maria@webstore.com", "password": "maria123", "role": "ADMIN" }
+PUT  /api/users/4   { "enabled": false }             <span class="c">-- checkbox</span>
+DELETE /api/users/4</code></pre></div></li>
       <li class="be"><span class="lane">API</span><div class="step"><p>The whole controller is <code>@PreAuthorize(ADMIN)</code>. <code>UserService</code> rules:</p>
       <ul>
         <li><b>Create:</b> unique username and email (409), role must exist (400). Creating a CUSTOMER also creates a client row with the username as first name and "-" as last name.</li>
-        <li><b>Update:</b> every field is optional. Email stays unique; a new password is re-hashed. You can't remove your own ADMIN role or disable yourself (400), so the last admin can't lock themselves out. A customer can't become staff or the other way round (400), because orders hang on the client row.</li>
+        <li><b>Update:</b> email, password and enabled, all optional. Email stays unique; a new password is re-hashed. You can't disable yourself (400), so the last admin can't lock themselves out. The role can't be changed: <code>UserUpdateRequest</code> has no role field, because a customer's orders hang on its client row and an admin has none.</li>
         <li><b>Delete:</b> not yourself (400). A customer with orders can't be deleted (409 "disable the account instead"). Otherwise the client row is deleted, then the user.</li>
       </ul></div></li>
-      <li class="db"><span class="lane">DB</span><div class="step"><pre><code>INSERT INTO users (username, email, password, role_id, enabled, created_at) VALUES ('maria', …, '$2a$10$…', 3, 1, NOW(6));
-UPDATE users SET role_id = 2 WHERE id = 6;
-UPDATE users SET enabled = 0 WHERE id = 6;
+      <li class="db"><span class="lane">DB</span><div class="step"><pre><code>INSERT INTO users (username, email, password, role_id, enabled, created_at) VALUES ('maria', …, '$2a$10$…', 1, 1, NOW(6));
+UPDATE users SET enabled = 0 WHERE id = 4;
 DELETE FROM clients WHERE id = …;   <span class="c">-- only for a customer without orders</span>
-DELETE FROM users WHERE id = 6;</code></pre></div></li>
-      <li class="fe"><span class="lane">UI</span><div class="step"><p>After each successful call the table reloads. A rejected role or enabled change shows the error and also reloads, so the dropdown or checkbox snaps back.</p></div></li>
+DELETE FROM users WHERE id = 4;</code></pre></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>After each successful call the table reloads. A rejected change shows the error and also reloads, so the checkbox snaps back.</p></div></li>
     </ol>
     <div class="effect"><h4>Database after this flow</h4><ul>
       <li><span class="op ins">INSERT</span> <code>users</code> (and <code>clients</code> for a customer), <span class="op upd">UPDATE</span> <code>users</code>, or <span class="op dlt">DELETE</span> <code>clients</code> + <code>users</code></li>
     </ul></div>
-    <div class="warn"><b>Role and enabled changes apply at the next login.</b> The role is inside the token, so a promoted user needs to log in again to get the new tabs. A disabled user can't log in any more (403), but a token they already have keeps working until it expires, at most 60 minutes.</div>
+    <div class="warn"><b>Disabling applies at the next login.</b> A disabled user can't log in any more (403), but a token they already have keeps working until it expires, at most 60 minutes.</div>
   </article>
 
   <!-- ---------------- Errors -->
@@ -1543,15 +1582,15 @@ DELETE FROM users WHERE id = 6;</code></pre></div></li>
     <div class="tbl"><table>
       <tr><th>Endpoint</th><th>Who</th><th>What it does</th><th>DB</th></tr>
       <tr><td><span class="m get">GET</span> <code>/api/auth/me</code></td><td>logged in</td><td>The current user from the token</td><td><span class="op read">READ</span></td></tr>
-      <tr><td><span class="m get">GET</span> <code>/api/orders/{id}</code></td><td>owner, ADMIN, ADVANCED</td><td>One order; another customer's order is 404</td><td><span class="op read">READ</span></td></tr>
-      <tr><td><span class="m get">GET</span> <code>/api/orders?client_id=1&amp;from=…&amp;to=…</code></td><td>ADMIN, ADVANCED</td><td>Order filters the UI doesn't expose</td><td><span class="op read">READ</span></td></tr>
-      <tr><td><span class="m get">GET</span> <code>/api/clients?q=smith</code>, <code>/{id}</code>, <code>/{id}/orders</code></td><td>ADMIN, ADVANCED</td><td>Search clients by name or email, one client, their orders</td><td><span class="op read">READ</span></td></tr>
+      <tr><td><span class="m get">GET</span> <code>/api/orders/{id}</code></td><td>owner, ADMIN</td><td>One order; another customer's order is 404</td><td><span class="op read">READ</span></td></tr>
+      <tr><td><span class="m get">GET</span> <code>/api/orders?client_id=1&amp;from=…&amp;to=…</code></td><td>ADMIN</td><td>Order filters the UI doesn't expose</td><td><span class="op read">READ</span></td></tr>
+      <tr><td><span class="m get">GET</span> <code>/api/clients?q=smith</code>, <code>/{id}</code>, <code>/{id}/orders</code></td><td>ADMIN</td><td>Search clients by name or email, one client, their orders</td><td><span class="op read">READ</span></td></tr>
       <tr><td><span class="m get">GET</span> <span class="m put">PUT</span> <code>/api/clients/me</code></td><td>CUSTOMER</td><td>Read or update your own profile</td><td><span class="op upd">UPDATE</span> clients</td></tr>
       <tr><td><span class="m put">PUT</span> <code>/api/clients/{id}</code></td><td>ADMIN</td><td>Edit any client</td><td><span class="op upd">UPDATE</span> clients</td></tr>
-      <tr><td><span class="m get">GET</span> <code>/api/discounts?current=true</code>, <code>/{id}</code></td><td>staff</td><td>All discounts or only those active today</td><td><span class="op read">READ</span></td></tr>
+      <tr><td><span class="m get">GET</span> <code>/api/discounts?current=true</code>, <code>/{id}</code></td><td>ADMIN</td><td>All discounts or only those active today</td><td><span class="op read">READ</span></td></tr>
       <tr><td><span class="m put">PUT</span> <span class="m del">DELETE</span> <code>/api/discounts/{id}</code></td><td>ADMIN</td><td>End, change or remove a discount</td><td><span class="op upd">UPDATE</span> / <span class="op dlt">DELETE</span></td></tr>
-      <tr><td><span class="m get">GET</span> <code>/api/reports/history</code>, <code>/{id}</code></td><td>ADMIN, ADVANCED</td><td>The last 50 stored reports; one with its JSON</td><td><span class="op read">READ</span> reports</td></tr>
-      <tr><td><span class="m put">PUT</span> <code>/api/{lookup}/{id}</code></td><td>staff</td><td>Rename a category, brand, size, color or gender</td><td><span class="op upd">UPDATE</span></td></tr>
+      <tr><td><span class="m get">GET</span> <code>/api/reports/history</code>, <code>/{id}</code></td><td>ADMIN</td><td>The last 50 stored reports; one with its JSON</td><td><span class="op read">READ</span> reports</td></tr>
+      <tr><td><span class="m put">PUT</span> <code>/api/{lookup}/{id}</code></td><td>ADMIN</td><td>Rename a category, brand, size, color or gender</td><td><span class="op upd">UPDATE</span></td></tr>
     </table></div>
   </article>
 </section>
@@ -1569,33 +1608,33 @@ DELETE FROM users WHERE id = 6;</code></pre></div></li>
     <tr><td><span class="m get">GET</span></td><td><code>/api/products</code>, <code>/api/products/search</code></td><td>public</td><td>shop, admin products</td><td><span class="op read">READ</span></td></tr>
     <tr><td><span class="m get">GET</span></td><td><code>/api/products/{id}</code></td><td>public</td><td>product page</td><td><span class="op read">READ</span></td></tr>
     <tr><td><span class="m get">GET</span></td><td><code>/api/products/{id}/quantity</code></td><td>public</td><td>product page</td><td><span class="op read">READ</span></td></tr>
-    <tr><td><span class="m post">POST</span></td><td><code>/api/products</code></td><td>staff</td><td>admin products</td><td><span class="op ins">INSERT</span> products</td></tr>
-    <tr><td><span class="m put">PUT</span></td><td><code>/api/products/{id}</code></td><td>staff</td><td>admin products</td><td><span class="op upd">UPDATE</span> products</td></tr>
-    <tr><td><span class="m patch">PATCH</span></td><td><code>/api/products/{id}/stock</code></td><td>staff</td><td>admin products</td><td><span class="op upd">UPDATE</span> products</td></tr>
-    <tr><td><span class="m del">DELETE</span></td><td><code>/api/products/{id}</code></td><td>ADMIN, ADV</td><td>admin products</td><td><span class="op dlt">DELETE</span> or <span class="op upd">UPDATE</span> active</td></tr>
+    <tr><td><span class="m post">POST</span></td><td><code>/api/products</code></td><td>ADMIN</td><td>admin products</td><td><span class="op ins">INSERT</span> products</td></tr>
+    <tr><td><span class="m put">PUT</span></td><td><code>/api/products/{id}</code></td><td>ADMIN</td><td>admin products</td><td><span class="op upd">UPDATE</span> products</td></tr>
+    <tr><td><span class="m patch">PATCH</span></td><td><code>/api/products/{id}/stock</code></td><td>ADMIN</td><td>admin products</td><td><span class="op upd">UPDATE</span> products</td></tr>
+    <tr><td><span class="m del">DELETE</span></td><td><code>/api/products/{id}</code></td><td>ADMIN</td><td>admin products</td><td><span class="op dlt">DELETE</span> or <span class="op upd">UPDATE</span> active</td></tr>
     <tr><td><span class="m get">GET</span></td><td><code>/api/products/{id}/discounts</code></td><td>public</td><td>product page</td><td><span class="op read">READ</span></td></tr>
     <tr><td><span class="m post">POST</span></td><td><code>/api/products/{id}/discounts</code></td><td>ADMIN</td><td>admin products</td><td><span class="op ins">INSERT</span> discounts</td></tr>
-    <tr><td><span class="m get">GET</span></td><td><code>/api/discounts</code>, <code>/api/discounts/{id}</code></td><td>staff</td><td>–</td><td><span class="op read">READ</span></td></tr>
+    <tr><td><span class="m get">GET</span></td><td><code>/api/discounts</code>, <code>/api/discounts/{id}</code></td><td>ADMIN</td><td>–</td><td><span class="op read">READ</span></td></tr>
     <tr><td><span class="m put">PUT</span> <span class="m del">DELETE</span></td><td><code>/api/discounts/{id}</code></td><td>ADMIN</td><td>–</td><td><span class="op upd">UPDATE</span> / <span class="op dlt">DELETE</span></td></tr>
     <tr><td><span class="m get">GET</span></td><td><code>/api/{lookup}</code>, <code>/api/{lookup}/{id}</code></td><td>public</td><td>shop filters, admin</td><td><span class="op read">READ</span></td></tr>
-    <tr><td><span class="m post">POST</span> <span class="m put">PUT</span></td><td><code>/api/{lookup}</code>, <code>/api/{lookup}/{id}</code></td><td>staff</td><td>admin catalog (POST)</td><td><span class="op ins">INSERT</span> / <span class="op upd">UPDATE</span></td></tr>
-    <tr><td><span class="m del">DELETE</span></td><td><code>/api/{lookup}/{id}</code></td><td>ADMIN, ADV</td><td>admin catalog</td><td><span class="op dlt">DELETE</span> (409 if in use)</td></tr>
+    <tr><td><span class="m post">POST</span> <span class="m put">PUT</span></td><td><code>/api/{lookup}</code>, <code>/api/{lookup}/{id}</code></td><td>ADMIN</td><td>admin catalog (POST)</td><td><span class="op ins">INSERT</span> / <span class="op upd">UPDATE</span></td></tr>
+    <tr><td><span class="m del">DELETE</span></td><td><code>/api/{lookup}/{id}</code></td><td>ADMIN</td><td>admin catalog</td><td><span class="op dlt">DELETE</span> (409 if in use)</td></tr>
     <tr><td><span class="m post">POST</span></td><td><code>/api/orders</code></td><td>CUSTOMER</td><td>cart</td><td><span class="op ins">INSERT</span> orders, order_items</td></tr>
     <tr><td><span class="m get">GET</span></td><td><code>/api/orders/my</code></td><td>CUSTOMER</td><td>my orders</td><td><span class="op read">READ</span></td></tr>
     <tr><td><span class="m post">POST</span></td><td><code>/api/orders/{id}/cancel</code></td><td>CUSTOMER (own)</td><td>my orders</td><td><span class="op upd">UPDATE</span> orders</td></tr>
-    <tr><td><span class="m get">GET</span></td><td><code>/api/orders</code></td><td>ADMIN, ADV</td><td>admin orders</td><td><span class="op read">READ</span></td></tr>
-    <tr><td><span class="m get">GET</span></td><td><code>/api/orders/{id}</code></td><td>owner, ADMIN, ADV</td><td>–</td><td><span class="op read">READ</span></td></tr>
-    <tr><td><span class="m patch">PATCH</span></td><td><code>/api/orders/{id}/status</code></td><td>ADMIN, ADV</td><td>admin orders</td><td><span class="op upd">UPDATE</span> orders</td></tr>
+    <tr><td><span class="m get">GET</span></td><td><code>/api/orders</code></td><td>ADMIN</td><td>admin orders</td><td><span class="op read">READ</span></td></tr>
+    <tr><td><span class="m get">GET</span></td><td><code>/api/orders/{id}</code></td><td>owner, ADMIN</td><td>–</td><td><span class="op read">READ</span></td></tr>
+    <tr><td><span class="m patch">PATCH</span></td><td><code>/api/orders/{id}/status</code></td><td>ADMIN</td><td>admin orders</td><td><span class="op upd">UPDATE</span> orders</td></tr>
     <tr><td><span class="m get">GET</span> <span class="m put">PUT</span></td><td><code>/api/clients/me</code></td><td>CUSTOMER</td><td>–</td><td><span class="op read">READ</span> / <span class="op upd">UPDATE</span></td></tr>
-    <tr><td><span class="m get">GET</span></td><td><code>/api/clients</code>, <code>/{id}</code>, <code>/{id}/orders</code></td><td>ADMIN, ADV</td><td>–</td><td><span class="op read">READ</span></td></tr>
+    <tr><td><span class="m get">GET</span></td><td><code>/api/clients</code>, <code>/{id}</code>, <code>/{id}/orders</code></td><td>ADMIN</td><td>–</td><td><span class="op read">READ</span></td></tr>
     <tr><td><span class="m put">PUT</span></td><td><code>/api/clients/{id}</code></td><td>ADMIN</td><td>–</td><td><span class="op upd">UPDATE</span> clients</td></tr>
     <tr><td><span class="m get">GET</span></td><td><code>/api/users</code>, <code>/api/users/{id}</code>, <code>/api/roles</code></td><td>ADMIN</td><td>admin users</td><td><span class="op read">READ</span></td></tr>
     <tr><td><span class="m post">POST</span> <span class="m put">PUT</span> <span class="m del">DELETE</span></td><td><code>/api/users</code>, <code>/api/users/{id}</code></td><td>ADMIN</td><td>admin users</td><td><span class="op ins">INSERT</span> / <span class="op upd">UPDATE</span> / <span class="op dlt">DELETE</span></td></tr>
-    <tr><td><span class="m get">GET</span></td><td><code>/api/reports/earnings</code>, <code>/top-products</code></td><td>ADMIN, ADV</td><td>admin reports</td><td><span class="op ins">INSERT</span> reports</td></tr>
-    <tr><td><span class="m get">GET</span></td><td><code>/api/reports/summary</code></td><td>ADMIN, ADV</td><td>admin reports</td><td><span class="op read">READ</span></td></tr>
-    <tr><td><span class="m get">GET</span></td><td><code>/api/reports/history</code>, <code>/history/{id}</code></td><td>ADMIN, ADV</td><td>–</td><td><span class="op read">READ</span></td></tr>
+    <tr><td><span class="m get">GET</span></td><td><code>/api/reports/earnings</code>, <code>/top-products</code></td><td>ADMIN</td><td>admin reports</td><td><span class="op ins">INSERT</span> reports</td></tr>
+    <tr><td><span class="m get">GET</span></td><td><code>/api/reports/summary</code></td><td>ADMIN</td><td>admin reports</td><td><span class="op read">READ</span></td></tr>
+    <tr><td><span class="m get">GET</span></td><td><code>/api/reports/history</code>, <code>/history/{id}</code></td><td>ADMIN</td><td>–</td><td><span class="op read">READ</span></td></tr>
   </table></div>
-  <p class="small muted"><code>{lookup}</code> is one of <code>categories</code>, <code>brands</code>, <code>sizes</code>, <code>colors</code>, <code>genders</code>. "staff" means ADMIN, ADVANCED_USER and SIMPLE_USER.</p>
+  <p class="small muted"><code>{lookup}</code> is one of <code>categories</code>, <code>brands</code>, <code>sizes</code>, <code>colors</code>, <code>genders</code>.</p>
 </section>
 
 <!-- ============================================================ DEMO SCRIPT -->
@@ -1642,9 +1681,9 @@ DELETE FROM users WHERE id = 6;</code></pre></div></li>
       <div class="say"><b>Say:</b> "Placing an order locks the product rows with SELECT … FOR UPDATE. If two orders arrive at the same moment, the second waits, then recounts and sees the first order. That is how we prevent overselling."</div>
     </li>
     <li>
-      <h4>Staff workflow and reports <span class="time">2 min</span></h4>
+      <h4>Order workflow and reports <span class="time">2 min</span></h4>
       <ol>
-        <li>Log out, log in as <code>advanced</code>. Tabs: Products, Catalog, Orders, Reports. No Users tab, no Discount column.</li>
+        <li>Log out, log in as <code>admin</code>. Tabs: Products, Catalog, Orders, Reports, Users.</li>
         <li>Orders → filter PENDING → Confirm #19. Open the puffer's page: reserved went down, sold went up.</li>
         <li>Reports: summary tiles, low-stock list, daily and monthly earnings, top sellers.</li>
       </ol>
@@ -1653,23 +1692,23 @@ DELETE FROM users WHERE id = 6;</code></pre></div></li>
     <li>
       <h4>Role limits and API errors <span class="time">1.5 min</span></h4>
       <ol>
-        <li>Log in as <code>simple</code>: only Products and Catalog, no Delete links.</li>
-        <li>In Swagger, call <code>DELETE /api/products/1</code> without a token → 401 JSON. Authorize with the simple user's token → 403 JSON.</li>
+        <li>Log in as <code>john</code>: no Admin link, and typing <code>/admin</code> in the address bar sends you to the login page.</li>
+        <li>In Swagger, call <code>DELETE /api/products/1</code> without a token → 401 JSON. Authorize with john's token → 403 JSON.</li>
       </ol>
       <div class="say"><b>Say:</b> "Hiding buttons is only for convenience. The backend checks the role on every endpoint with @PreAuthorize, and every error has the same JSON format."</div>
     </li>
     <li>
       <h4>Admin powers <span class="time">1.5 min</span></h4>
       <ol>
-        <li>Log in as <code>admin</code>. Products → Discount 20 on Levi's 501 → shop shows €71.99.</li>
+        <li>Log in as <code>admin</code>. Products → Discount 20 on Levi's 501 → shop shows €71.99. Apply 10 on the same row → €80.99, then Remove → €89.99. Set a From date next week to show a scheduled discount: today's price stays.</li>
         <li>Delete a product that has orders → it is deactivated, not deleted.</li>
         <li>Catalog → try to delete Jackets → 409 "Category 'Jackets' is used by 4 product(s) and cannot be deleted".</li>
-        <li>Users → create a SIMPLE_USER, change it to ADVANCED_USER, untick Enabled. Point out you can't change or disable your own row.</li>
+        <li>Users → create a second ADMIN, untick Enabled. Point out you can't disable or delete your own row, and that a role can't be changed after the account is created.</li>
       </ol>
     </li>
     <li>
       <h4>Tests <span class="time">0.5 min</span></h4>
-      <ol><li>Show the <code>./mvnw test</code> output: 49 tests, all passing, run against an in-memory H2 database.</li></ol>
+      <ol><li>Show the <code>./mvnw test</code> output: 59 tests, all passing, run against an in-memory H2 database.</li></ol>
     </li>
   </ol>
 </section>
@@ -1695,7 +1734,7 @@ DELETE FROM users WHERE id = 6;</code></pre></div></li>
     <dd><p>REST services should be stateless. The token carries the username, user id and role, so any request can be authorized without a server-side session. It is signed with HS256, so it can't be forged or edited. It expires after 60 minutes. CSRF protection is off because the token travels in a header, not a cookie.</p></dd>
 
     <dt>Where exactly is authorization enforced?</dt>
-    <dd><p>Three places in the backend: URL rules in <code>SecurityConfig</code> (what is public), <code>@PreAuthorize</code> on each controller method (which role), and checks inside services that need data (a customer only sees their own orders, an admin can't demote themselves). The Angular guards and hidden buttons are only user experience.</p></dd>
+    <dd><p>Three places in the backend: URL rules in <code>SecurityConfig</code> (what is public), <code>@PreAuthorize</code> on each controller method (which role), and checks inside services that need data (a customer only sees their own orders, an admin can't disable or delete themselves). The Angular guards and hidden buttons are only user experience.</p></dd>
 
     <dt>Why 404 and not 403 for another customer's order?</dt>
     <dd><p>A 403 would confirm that order 17 exists. A 404 reveals nothing, so a customer can't learn how many orders the store has by trying ids.</p></dd>
@@ -1719,7 +1758,7 @@ DELETE FROM users WHERE id = 6;</code></pre></div></li>
     <dd><p>In development, <code>ng serve</code> proxies <code>/api</code> to port 8080 using <code>proxy.conf.json</code>, so the browser sees one origin. CORS is still configured for <code>http://localhost:4200</code> in case the frontend calls the API directly.</p></dd>
 
     <dt>How do you test it?</dt>
-    <dd><p>49 integration tests with <code>@SpringBootTest</code> and MockMvc. They start the full application on an in-memory H2 database in MySQL mode, with the same seed data, and log in as real users. Each test runs in a transaction that is rolled back, so tests don't affect each other.</p></dd>
+    <dd><p>59 integration tests with <code>@SpringBootTest</code> and MockMvc. They start the full application on an in-memory H2 database in MySQL mode, with the same seed data, and log in as real users. Each test runs in a transaction that is rolled back, so tests don't affect each other.</p></dd>
 
     <dt>How are passwords stored?</dt>
     <dd><p>As BCrypt hashes with a random salt. The plain password is never stored and never returned. Login uses <code>passwordEncoder.matches</code>.</p></dd>
@@ -1755,10 +1794,12 @@ DELETE FROM users WHERE id = 6;</code></pre></div></li>
   <div class="tbl"><table>
     <tr><th>Class</th><th class="num">Tests</th><th>What they prove</th></tr>
     <tr><td><code>AuthApiTest</code></td><td class="num">7</td><td>Login returns a JWT and role; wrong password rejected; register creates a customer with a client profile; duplicate username rejected; registration validated; no token → 401; invalid token → 401</td></tr>
-    <tr><td><code>ProductSearchApiTest</code></td><td class="num">10</td><td>Gender and category filter; the assignment's combined example; price range; multiple values per filter; availability; sorting and paging; discount in the final price; invalid price range; quantity = initial − sold in confirmed orders; unknown product → 404</td></tr>
-    <tr><td><code>OrderFlowApiTest</code></td><td class="num">8</td><td>Placing and confirming an order updates real-time quantity; ordering more than available → 409; discounted price used; a customer can't see another's order; invalid status change rejected; customer cancels own pending order; staff filter by status; empty order invalid</td></tr>
-    <tr><td><code>RoleAccessApiTest</code></td><td class="num">8</td><td>Anonymous and customers can't create products; a simple user manages but can't delete; reports only for admin and advanced; orders list only for admin and advanced; only admin applies discounts; only admin manages users; lookups created by staff and protected when in use</td></tr>
-    <tr><td><code>LookupApiTest</code></td><td class="num">10</td><td>Lists are public and sorted (sizes by sort order); create, get, update and delete for each of the five types; a name whose slug already exists → 409; values used by products can't be deleted (409); anonymous → 401, customer → 403, simple user can't delete; unknown id → 404; extra fields sent by the catalog page are ignored</td></tr>
+    <tr><td><code>ProductSearchApiTest</code></td><td class="num">10</td><td>Gender and category filter; the assignment's combined example; price range; multiple values per filter; availability; sorting and paging; discount in the final price; invalid price range; quantity = initial − sold in confirmed orders, per variant and in total; unknown product → 404</td></tr>
+    <tr><td><code>OrderFlowApiTest</code></td><td class="num">10</td><td>Placing and confirming an order updates real-time quantity; stock is counted per size and color; a size and color the product doesn't have → 400; ordering more than available → 409; discounted price used; a customer can't see another's order; invalid status change rejected; customer cancels own pending order; admin filters by status; empty order invalid</td></tr>
+    <tr><td><code>RoleAccessApiTest</code></td><td class="num">9</td><td>Anonymous and customers can't create products; the admin creates, restocks and deletes products and a customer can't delete; reports, the order list and discounts are admin only; only admin manages users, the roles list has exactly two entries, a second admin works and a role in an update is ignored; an unknown role such as SIMPLE_USER → 400; lookups created by the admin and protected when in use</td></tr>
+    <tr><td><code>ProductVariantApiTest</code></td><td class="num">5</td><td>Variants can be added, changed and removed on update; a variant with sales can't be removed or go below what was sold; the same size and color twice → 400; at least one variant; stock adjusted per variant</td></tr>
+    <tr><td><code>DiscountApiTest</code></td><td class="num">2</td><td>A discount can be lowered and removed the way the admin page does it, and the history keeps the old rows; a discount scheduled for next week doesn't change today's price; an end date before the start → 400</td></tr>
+    <tr><td><code>LookupApiTest</code></td><td class="num">10</td><td>Lists are public and sorted (sizes by sort order); create, get, update and delete for each of the five types; a name whose slug already exists → 409; values used by products can't be deleted (409); anonymous → 401, customer → 403 on create and delete; unknown id → 404; extra fields sent by the catalog page are ignored</td></tr>
     <tr><td><code>ReportApiTest</code></td><td class="num">6</td><td>Daily earnings cover 30 days; monthly cover 12 months; top products ordered by units; reports stored in history; invalid period rejected; summary lists low-stock products</td></tr>
   </table></div>
 </section>
@@ -1782,7 +1823,8 @@ DELETE FROM users WHERE id = 6;</code></pre></div></li>
         <tr><td><code>service/CategoryService.java</code> (and the other four)</td><td>Lookup rules: unique slug, no delete while products use it</td></tr>
         <tr><td><code>service/ProductService.java</code></td><td>Search validation, create, update, stock, delete</td></tr>
         <tr><td><code>service/ProductSpecifications.java</code></td><td>Dynamic WHERE clause, availability subquery</td></tr>
-        <tr><td><code>service/StockService.java</code>, <code>StockLevel.java</code></td><td>Stock formulas</td></tr>
+        <tr><td><code>service/StockService.java</code>, <code>StockLevel.java</code>, <code>ProductStock.java</code></td><td>Stock formulas, per variant and per product</td></tr>
+<tr><td><code>domain/ProductVariant.java</code></td><td>One size and color of a product with its stock</td></tr>
         <tr><td><code>service/OrderService.java</code></td><td>Checkout, locking, status changes, ownership</td></tr>
         <tr><td><code>service/DiscountService.java</code></td><td>Active discounts, highest wins</td></tr>
         <tr><td><code>service/ReportService.java</code></td><td>Earnings, top products, summary, history</td></tr>
@@ -1808,12 +1850,12 @@ DELETE FROM users WHERE id = 6;</code></pre></div></li>
         <tr><td><code>cart.service.ts</code></td><td>Cart in localStorage</td></tr>
         <tr><td><code>models.ts</code></td><td>Types that mirror the DTOs</td></tr>
         <tr><td><code>pages/products.ts</code></td><td>Shop and filter panel</td></tr>
-        <tr><td><code>pages/product-detail.ts</code></td><td>Details, real-time stock, discounts</td></tr>
+        <tr><td><code>pages/product-detail.ts</code></td><td>Details, real-time stock per size and color, discounts, size / color picker</td></tr>
         <tr><td><code>pages/cart.ts</code></td><td>Cart and checkout</td></tr>
         <tr><td><code>pages/my-orders.ts</code></td><td>Customer orders and cancel</td></tr>
         <tr><td><code>pages/login.ts</code>, <code>register.ts</code></td><td>Auth forms</td></tr>
-        <tr><td><code>pages/admin/admin-layout.ts</code></td><td>Admin tabs per role</td></tr>
-        <tr><td><code>pages/admin/admin-products.ts</code></td><td>Product form, stock, discount, delete</td></tr>
+        <tr><td><code>pages/admin/admin-layout.ts</code></td><td>Admin tabs</td></tr>
+        <tr><td><code>pages/admin/admin-products.ts</code></td><td>Product form with sizes and colors, stock per variant, discount, delete</td></tr>
         <tr><td><code>pages/admin/admin-catalog.ts</code></td><td>Lookup tables</td></tr>
         <tr><td><code>pages/admin/admin-orders.ts</code></td><td>Status buttons (<code>NEXT</code> map)</td></tr>
         <tr><td><code>pages/admin/admin-reports.ts</code></td><td>Summary, earnings, top sellers</td></tr>

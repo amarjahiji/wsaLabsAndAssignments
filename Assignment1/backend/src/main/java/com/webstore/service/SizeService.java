@@ -4,7 +4,7 @@ import com.webstore.domain.Size;
 import com.webstore.dto.SizeRequest;
 import com.webstore.dto.SizeResponse;
 import com.webstore.exception.ApiException;
-import com.webstore.repository.ProductRepository;
+import com.webstore.repository.ProductVariantRepository;
 import com.webstore.repository.SizeRepository;
 import com.webstore.util.Slugs;
 import java.util.List;
@@ -16,11 +16,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class SizeService {
 
     private final SizeRepository sizeRepository;
-    private final ProductRepository productRepository;
+    private final ProductVariantRepository productVariantRepository;
 
-    public SizeService(SizeRepository sizeRepository, ProductRepository productRepository) {
+    public SizeService(SizeRepository sizeRepository, ProductVariantRepository productVariantRepository) {
         this.sizeRepository = sizeRepository;
-        this.productRepository = productRepository;
+        this.productVariantRepository = productVariantRepository;
     }
 
     public List<SizeResponse> list() {
@@ -56,10 +56,10 @@ public class SizeService {
     @Transactional
     public void delete(Long id) {
         Size size = find(id);
-        long products = productRepository.countBySizeId(id);
+        long products = productVariantRepository.countBySizeId(id);
         if (products > 0) {
             throw ApiException.conflict("Size '" + size.getName() + "' is used by " + products
-                    + " product(s) and cannot be deleted");
+                    + " product variant(s) and cannot be deleted");
         }
         sizeRepository.delete(size);
     }

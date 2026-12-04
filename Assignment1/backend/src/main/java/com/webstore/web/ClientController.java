@@ -47,22 +47,22 @@ public class ClientController {
     }
 
     @GetMapping
-    @PreAuthorize(Authorities.ADMIN_OR_ADVANCED)
-    @Operation(summary = "List / search clients by name or email (ADMIN, ADVANCED_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "List / search clients by name or email (ADMIN)")
     public List<ClientResponse> list(@RequestParam(required = false) String q) {
         return clientService.search(q);
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize(Authorities.ADMIN_OR_ADVANCED)
-    @Operation(summary = "Get a client (ADMIN, ADVANCED_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "Get a client (ADMIN)")
     public ClientResponse get(@PathVariable Long id) {
         return clientService.get(id);
     }
 
     @GetMapping("/{id}/orders")
-    @PreAuthorize(Authorities.ADMIN_OR_ADVANCED)
-    @Operation(summary = "List orders of a client (ADMIN, ADVANCED_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "List orders of a client (ADMIN)")
     public List<OrderResponse> orders(@PathVariable Long id) {
         return orderService.forClient(id);
     }

@@ -43,23 +43,23 @@ public class CategoryController {
 
     @PostMapping("/api/categories")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize(Authorities.STAFF)
-    @Operation(summary = "Create a category (ADMIN, ADVANCED_USER, SIMPLE_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "Create a category (ADMIN)")
     public CategoryResponse create(@Valid @RequestBody CategoryRequest request) {
         return categoryService.create(request);
     }
 
     @PutMapping("/api/categories/{id}")
-    @PreAuthorize(Authorities.STAFF)
-    @Operation(summary = "Update a category (ADMIN, ADVANCED_USER, SIMPLE_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "Update a category (ADMIN)")
     public CategoryResponse update(@PathVariable Long id, @Valid @RequestBody CategoryRequest request) {
         return categoryService.update(id, request);
     }
 
     @DeleteMapping("/api/categories/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize(Authorities.ADMIN_OR_ADVANCED)
-    @Operation(summary = "Delete a category that no product uses (ADMIN, ADVANCED_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "Delete a category that no product uses (ADMIN)")
     public void delete(@PathVariable Long id) {
         categoryService.delete(id);
     }

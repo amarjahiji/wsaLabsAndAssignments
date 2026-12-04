@@ -59,8 +59,8 @@ public class OrderController {
     }
 
     @GetMapping
-    @PreAuthorize(Authorities.ADMIN_OR_ADVANCED)
-    @Operation(summary = "List all orders with filters (ADMIN, ADVANCED_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "List all orders with filters (ADMIN)")
     public PageResponse<OrderResponse> list(
             @RequestParam(required = false) OrderStatus status,
             @RequestParam(name = "client_id", required = false) Long clientId,
@@ -72,14 +72,14 @@ public class OrderController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Get an order (owner CUSTOMER, ADMIN, ADVANCED_USER)")
+    @Operation(summary = "Get an order (owner CUSTOMER or ADMIN)")
     public OrderResponse get(@PathVariable Long id) {
         return orderService.get(id);
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize(Authorities.ADMIN_OR_ADVANCED)
-    @Operation(summary = "Change order status (ADMIN, ADVANCED_USER)",
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "Change order status (ADMIN)",
             description = "Allowed: PENDING->CONFIRMED|CANCELLED, CONFIRMED->SHIPPED|CANCELLED, SHIPPED->DELIVERED")
     public OrderResponse updateStatus(@PathVariable Long id, @Valid @RequestBody OrderStatusRequest request) {
         return orderService.updateStatus(id, request.status());

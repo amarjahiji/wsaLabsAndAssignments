@@ -44,7 +44,7 @@ cd backend
 ```
 
 - The API runs at **http://localhost:8080**.
-- Hibernate creates the tables on first start. If the database is empty, `DataSeeder` loads demo data: roles, users, clients, 18 products, discounts and 18 orders spread over the last 7 months, so the reports have data.
+- Hibernate creates the tables on first start. If the database is empty, `DataSeeder` loads demo data: roles, users, clients, 18 products (four of them in several sizes and colors, 31 variants in all), discounts and 18 orders spread over the last 7 months, so the reports have data.
 - Swagger UI: **http://localhost:8080/swagger-ui.html**
 - OpenAPI JSON: http://localhost:8080/v3/api-docs
 
@@ -98,8 +98,6 @@ Restarting the backend after this seeds the demo data again.
 | Username | Password | Role |
 |---|---|---|
 | `admin` | `admin123` | ADMIN |
-| `advanced` | `advanced123` | ADVANCED_USER |
-| `simple` | `simple123` | SIMPLE_USER |
 | `john` | `john123` | CUSTOMER (client John Doe) |
 | `emma` | `emma123` | CUSTOMER (client Emma Smith) |
 
@@ -109,20 +107,21 @@ New customers can register from the UI or with `POST /api/auth/register`.
 
 ## 2. Roles and permissions
 
-There are three staff levels, as the assignment requires, plus a **CUSTOMER** role for clients who shop and place orders.
+There are two roles: **ADMIN** runs the store, and **CUSTOMER** is a client who shops and places orders.
 
-| Capability | ADMIN | ADVANCED_USER | SIMPLE_USER | CUSTOMER | Public |
-|---|:-:|:-:|:-:|:-:|:-:|
-| Browse / search products, lookups, real-time quantity | ✔ | ✔ | ✔ | ✔ | ✔ |
-| Create / edit products, adjust stock | ✔ | ✔ | ✔ | | |
-| Create / edit categories, brands, sizes, colors, genders | ✔ | ✔ | ✔ | | |
-| Delete products and lookups | ✔ | ✔ | | | |
-| Apply / edit / delete discounts | ✔ | | | | |
-| View all orders, update order status | ✔ | ✔ | | | |
-| View clients | ✔ | ✔ | | | |
-| Generate reports | ✔ | ✔ | | | |
-| Manage users and roles | ✔ | | | | |
-| Place orders, view and cancel own orders, edit own profile | | | | ✔ | |
+| Capability | ADMIN | CUSTOMER | Public |
+|---|:-:|:-:|:-:|
+| Browse / search products, lookups, real-time quantity | ✔ | ✔ | ✔ |
+| Create / edit / delete products, adjust stock | ✔ | | |
+| Create / edit / delete categories, brands, sizes, colors, genders | ✔ | | |
+| Apply / edit / delete discounts | ✔ | | |
+| View all orders, update order status | ✔ | | |
+| View clients | ✔ | | |
+| Generate reports | ✔ | | |
+| Manage users | ✔ | | |
+| Place orders, view and cancel own orders, edit own profile | | ✔ | |
+
+A user's role is set when the account is created and can't be changed afterwards: a customer has a client profile and orders, an admin has neither.
 
 Authorization is enforced in two layers:
 
@@ -141,13 +140,16 @@ erDiagram
     users ||--o| clients : "customer profile"
     clients ||--o{ orders : "places"
     orders ||--|{ order_items : "contains"
+    products ||--|{ product_variants : "sold as"
     products ||--o{ order_items : "ordered as"
     products ||--o{ discounts : "has"
     genders ||--o{ products : ""
     categories ||--o{ products : ""
     brands ||--o{ products : ""
-    sizes ||--o{ products : ""
-    colors ||--o{ products : ""
+    sizes ||--o{ product_variants : ""
+    colors ||--o{ product_variants : ""
+    sizes ||--o{ order_items : ""
+    colors ||--o{ order_items : ""
 
     products {
         bigint id PK
@@ -155,13 +157,17 @@ erDiagram
         varchar name
         varchar description
         decimal price
-        int initial_quantity
         bigint gender_id FK
         bigint category_id FK
         bigint brand_id FK
+        bit active
+    }
+    product_variants {
+        bigint id PK
+        bigint product_id FK
         bigint size_id FK
         bigint color_id FK
-        bit active
+        int initial_quantity
     }
     orders {
         bigint id PK
@@ -175,6 +181,8 @@ erDiagram
         bigint id PK
         bigint order_id FK
         bigint product_id FK
+        bigint size_id FK
+        bigint color_id FK
         int quantity
         decimal unit_price
         decimal discount_percentage
@@ -200,31 +208,37 @@ erDiagram
 
 | Table | Purpose |
 |---|---|
-| `products` | The main resource. Each row is one sellable item: name, description, base `price`, `initial_quantity` (stock), and foreign keys to gender, category, brand, size and color. `sku` is unique. `active=false` hides a product that was already ordered and therefore can't be deleted. |
+| `products` | The main resource: name, description, base `price`, and foreign keys to gender, category and brand. `sku` is unique. `active=false` hides a product that was already ordered and therefore can't be deleted. |
+| `product_variants` | The sizes and colors a product is sold in. One row per product, size and color, each with its own `initial_quantity` (stock). The combination is unique. A product has at least one variant. |
 | `categories`, `brands`, `sizes`, `colors`, `genders` | Lookup tables. Each has a unique `name` and a unique `slug` (`Tommy Hilfiger` → `tommy_hilfiger`) that search uses. Categories and brands have a description, colors a `hex_code`, sizes a `sort_order`. |
-| `roles` | `ADMIN`, `ADVANCED_USER`, `SIMPLE_USER`, `CUSTOMER`. |
+| `roles` | `ADMIN`, `CUSTOMER`. |
 | `users` | Login accounts: unique username and email, BCrypt password hash, role, enabled flag. |
 | `clients` | Customer information (name, contact details, address), linked one-to-one to a CUSTOMER user. |
 | `orders` | One order per checkout: client, status (`PENDING → CONFIRMED → SHIPPED → DELIVERED`, or `CANCELLED`), total, shipping address, timestamps. |
-| `order_items` | The products in an order. The quantity, the unit price **after** discount and the discount percentage are stored, so historical orders keep their prices when prices change later. |
+| `order_items` | The products in an order, with the size and color bought. The quantity, the unit price **after** discount and the discount percentage are stored, so historical orders keep their prices when prices change later. |
 | `discounts` | Discount management: a percentage per product with a start date, an optional end date and an active flag. A product's effective price uses the highest discount active today. |
 | `reports` | Every generated earnings or top-products report is stored here, with its parameters, author and JSON result, so reports can be reviewed later. |
 
 ### Stock calculation
 
-There is no `stock` column that the code updates by hand. Stock is calculated from the order tables every time it's read:
+There is no `stock` column that the code updates by hand. Stock is calculated per variant (product, size and color) from the order tables every time it's read:
 
 ```
-sold      = Σ order_items.quantity where order.status ∈ {CONFIRMED, SHIPPED, DELIVERED}
-reserved  = Σ order_items.quantity where order.status = PENDING
-current   = initial_quantity − sold
+sold      = Σ order_items.quantity for this product, size and color where order.status ∈ {CONFIRMED, SHIPPED, DELIVERED}
+reserved  = Σ order_items.quantity for this product, size and color where order.status = PENDING
+current   = product_variants.initial_quantity − sold
 available = current − reserved
 ```
 
-- Placing an order checks `available` and reserves the units.
+A product's totals are the sums over its variants.
+
+- Placing an order checks `available` for the size and color ordered, and reserves the units.
 - Cancelling an order releases them automatically, because cancelled orders are not counted.
 - Products in an order are locked with `SELECT … FOR UPDATE` while it's placed, so two simultaneous orders can't oversell.
-- Restocking uses `PATCH /api/products/{id}/stock`, which increases `initial_quantity`.
+- Restocking uses `PATCH /api/products/{id}/stock` with a size and color, which increases that variant's `initial_quantity`.
+- A variant can't be removed, or set below, once units of it are sold or reserved.
+
+A database created before variants existed is upgraded with `database/migrate-to-variants.sql` (stop the backend, run it once). Every existing product becomes one variant with its old size, color and quantity.
 
 ---
 
@@ -273,10 +287,10 @@ curl -X POST http://localhost:8080/api/auth/login \
 | GET | `/api/products/search` | public | **Advanced search** (same handler) |
 | GET | `/api/products/{id}` | public | One product, with effective price and live stock |
 | GET | `/api/products/{id}/quantity` | public | **Real-time quantity** |
-| POST | `/api/products` | staff | Create a product |
-| PUT | `/api/products/{id}` | staff | Update a product |
-| PATCH | `/api/products/{id}/stock` | staff | Add stock (`{"adjustment": 20}`) or remove it (`{"adjustment": -5}`) |
-| DELETE | `/api/products/{id}` | ADMIN, ADVANCED_USER | Delete the product, or deactivate it if it has already been ordered |
+| POST | `/api/products` | ADMIN | Create a product |
+| PUT | `/api/products/{id}` | ADMIN | Update a product |
+| PATCH | `/api/products/{id}/stock` | ADMIN | Add stock to one size and color (`{"sizeId": 3, "colorId": 1, "adjustment": 20}`) or remove it (`"adjustment": -5`) |
+| DELETE | `/api/products/{id}` | ADMIN | Delete the product, or deactivate it if it has already been ordered |
 
 Request body for POST and PUT:
 
@@ -286,8 +300,12 @@ Request body for POST and PUT:
   "name": "Nike Club Hoodie",
   "description": "Brushed fleece hoodie",
   "price": 64.99,
-  "initialQuantity": 50,
-  "genderId": 1, "categoryId": 6, "brandId": 1, "sizeId": 4, "colorId": 1,
+  "genderId": 1, "categoryId": 6, "brandId": 1,
+  "variants": [
+    { "sizeId": 3, "colorId": 1, "initialQuantity": 30 },
+    { "sizeId": 4, "colorId": 1, "initialQuantity": 20 },
+    { "sizeId": 4, "colorId": 7, "initialQuantity": 15 }
+  ],
   "imageUrl": null,
   "active": true
 }
@@ -302,12 +320,19 @@ Product response:
   "gender": {"id": 1, "name": "Men", "slug": "men"},
   "category": {"id": 4, "name": "Jackets", "slug": "jackets"},
   "brand": {"id": 4, "name": "Tommy Hilfiger", "slug": "tommy_hilfiger"},
-  "size": {"id": 5, "name": "XL", "slug": "xl"},
-  "color": {"id": 5, "name": "Navy", "slug": "navy"},
+  "sizes": [{"id": 5, "name": "XL", "slug": "xl"}],
+  "colors": [{"id": 5, "name": "Navy", "slug": "navy"}],
+  "variants": [
+    { "id": 8, "size": {"id": 5, "name": "XL", "slug": "xl"}, "color": {"id": 5, "name": "Navy", "slug": "navy"},
+      "initialQuantity": 15, "soldQuantity": 1, "currentQuantity": 14, "reservedQuantity": 0,
+      "availableQuantity": 14, "inStock": true }
+  ],
   "initialQuantity": 15, "soldQuantity": 1, "currentQuantity": 14, "availableQuantity": 14,
   "inStock": true, "active": true
 }
 ```
+
+The quantities at the end are totals over all variants. On update, variants are matched by size and color: new combinations are added, existing ones get the new quantity, missing ones are removed. Listing the same size and color twice is a 400. A variant with sold or reserved units can't be removed or set below those units (400).
 
 ### 4.3 Advanced product search
 
@@ -318,8 +343,8 @@ Product response:
 | `gender` | `women` | Name or id, case-insensitive |
 | `category` | `jackets` | |
 | `brand` | `tommy_hilfiger` | Spaces can be written as underscores |
-| `size` | `M` or `M,L` | Comma-separated values mean "any of" |
-| `color` | `red` | |
+| `size` | `M` or `M,L` | Comma-separated values mean "any of". Matches products with at least one variant in that size |
+| `color` | `red` | Matches products with at least one variant in that color |
 | `price_min`, `price_max` | `20`, `100` | Compared with the list price |
 | `availability` | `in_stock` / `out_of_stock` | Calculated from the order tables (`in_stock=true` also works) |
 | `q` | `jeans` | Free text in name, description or SKU |
@@ -349,28 +374,35 @@ The response is a page:
 {
   "product_id": 1,
   "name": "Nike Dri-FIT Training T-Shirt",
-  "initial_quantity": 120,
+  "initial_quantity": 410,
   "sold_quantity": 8,
-  "current_quantity": 112,
+  "current_quantity": 402,
   "reserved_quantity": 0,
-  "available_quantity": 112,
-  "in_stock": true
+  "available_quantity": 402,
+  "in_stock": true,
+  "variants": [
+    { "size": "S", "color": "Black", "initial_quantity": 80, "sold_quantity": 0, "current_quantity": 80,
+      "reserved_quantity": 0, "available_quantity": 80, "in_stock": true },
+    { "size": "M", "color": "Black", "initial_quantity": 120, "sold_quantity": 8, "current_quantity": 112,
+      "reserved_quantity": 0, "available_quantity": 112, "in_stock": true },
+    "… M / White, L / Black, L / White"
+  ]
 }
 ```
 
-`current_quantity = initial_quantity − sold_quantity`. Sold units are the units in CONFIRMED, SHIPPED and DELIVERED orders. `reserved_quantity` counts units in PENDING orders, which can't be sold to someone else.
+The top-level fields are totals; `variants` has the same figures per size and color. `current_quantity = initial_quantity − sold_quantity`. Sold units are the units in CONFIRMED, SHIPPED and DELIVERED orders. `reserved_quantity` counts units in PENDING orders, which can't be sold to someone else.
 
 ### 4.5 Lookups: categories, brands, sizes, colors, genders
 
-These five resources share the same endpoints. `{resource}` is `categories`, `brands`, `sizes`, `colors` or `genders`.
+Each of these five resources has its own controller with the same endpoints. `{resource}` is `categories`, `brands`, `sizes`, `colors` or `genders`.
 
 | Method | Endpoint | Access |
 |---|---|---|
 | GET | `/api/{resource}` | public |
 | GET | `/api/{resource}/{id}` | public |
-| POST | `/api/{resource}` | staff |
-| PUT | `/api/{resource}/{id}` | staff |
-| DELETE | `/api/{resource}/{id}` | ADMIN, ADVANCED_USER (returns 409 if a product still uses it) |
+| POST | `/api/{resource}` | ADMIN |
+| PUT | `/api/{resource}/{id}` | ADMIN |
+| DELETE | `/api/{resource}/{id}` | ADMIN (returns 409 if a product still uses it) |
 
 Body: `{"name": "Hats", "description": "Caps and beanies"}`. Colors also take `"hexCode": "#FF0000"` and sizes take `"sortOrder": 7`.
 
@@ -380,8 +412,8 @@ Body: `{"name": "Hats", "description": "Caps and beanies"}`. Colors also take `"
 |---|---|---|---|
 | GET | `/api/products/{id}/discounts` | public | Discount history of a product |
 | POST | `/api/products/{id}/discounts` | ADMIN | Apply a discount |
-| GET | `/api/discounts?current=true` | staff | All discounts, or only those active today |
-| GET | `/api/discounts/{id}` | staff | One discount |
+| GET | `/api/discounts?current=true` | ADMIN | All discounts, or only those active today |
+| GET | `/api/discounts/{id}` | ADMIN | One discount |
 | PUT | `/api/discounts/{id}` | ADMIN | Change a discount |
 | DELETE | `/api/discounts/{id}` | ADMIN | Remove a discount |
 
@@ -389,7 +421,14 @@ Body: `{"name": "Hats", "description": "Caps and beanies"}`. Colors also take `"
 { "percentage": 20, "description": "Black Friday", "startDate": "2026-11-27", "endDate": "2026-11-30", "active": true }
 ```
 
-`startDate` defaults to today. An `endDate` of `null` means the discount has no end.
+`startDate` defaults to today. An `endDate` of `null` means the discount has no end. A discount only counts between its start and end dates, and only while `active` is true. If several are active, the highest one wins.
+
+The admin Products page uses these endpoints like this:
+
+- **Apply** with a percentage and optional **From** / **To** dates. It first ends the product's active discounts, then posts the new one. If From is today or empty, the old ones are switched off with `PUT … "active": false`. If From is in the future, the old ones get an end date of the day before, so the current price holds until the new discount starts.
+- **Remove** switches the active discounts off with `PUT … "active": false`.
+
+Discounts are never deleted from the page, so the product page keeps the full discount history.
 
 ### 4.7 Orders
 
@@ -398,15 +437,19 @@ Body: `{"name": "Hats", "description": "Caps and beanies"}`. Colors also take `"
 | POST | `/api/orders` | CUSTOMER | Place an order: checks stock, applies current discounts, creates a PENDING order |
 | GET | `/api/orders/my` | CUSTOMER | The customer's own orders |
 | POST | `/api/orders/{id}/cancel` | CUSTOMER | Cancel one of your own PENDING orders |
-| GET | `/api/orders/{id}` | owner, ADMIN, ADVANCED_USER | One order with its items |
-| GET | `/api/orders?status=PENDING&client_id=1&from=2026-11-01&to=2026-11-30&page=0&page_size=20` | ADMIN, ADVANCED_USER | All orders, filtered and paged |
-| PATCH | `/api/orders/{id}/status` | ADMIN, ADVANCED_USER | Change the status, e.g. `{"status": "CONFIRMED"}` |
+| GET | `/api/orders/{id}` | owner, ADMIN | One order with its items |
+| GET | `/api/orders?status=PENDING&client_id=1&from=2026-11-01&to=2026-11-30&page=0&page_size=20` | ADMIN | All orders, filtered and paged |
+| PATCH | `/api/orders/{id}/status` | ADMIN | Change the status, e.g. `{"status": "CONFIRMED"}` |
 
 Place an order:
 
 ```json
-{ "items": [ { "productId": 8, "quantity": 1 }, { "productId": 3, "quantity": 2 } ], "shippingAddress": "optional, defaults to the client address" }
+{ "items": [ { "productId": 8, "sizeId": 5, "colorId": 5, "quantity": 1 },
+             { "productId": 1, "sizeId": 3, "colorId": 1, "quantity": 2 } ],
+  "shippingAddress": "optional, defaults to the client address" }
 ```
+
+Each line names a size and color. A combination the product isn't sold in is a 400; more than its available stock is a 409. Order items in responses include `size` and `color`.
 
 Allowed status changes:
 
@@ -424,25 +467,25 @@ Any other change returns `400`. Ordering more than is available returns `409`.
 |---|---|---|
 | GET | `/api/clients/me` | CUSTOMER |
 | PUT | `/api/clients/me` | CUSTOMER |
-| GET | `/api/clients?q=smith` | ADMIN, ADVANCED_USER |
-| GET | `/api/clients/{id}` | ADMIN, ADVANCED_USER |
-| GET | `/api/clients/{id}/orders` | ADMIN, ADVANCED_USER |
+| GET | `/api/clients?q=smith` | ADMIN |
+| GET | `/api/clients/{id}` | ADMIN |
+| GET | `/api/clients/{id}/orders` | ADMIN |
 | PUT | `/api/clients/{id}` | ADMIN |
 
 ### 4.9 Users and roles (ADMIN only)
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/users?role=SIMPLE_USER` | List users, optionally by role |
+| GET | `/api/users?role=CUSTOMER` | List users, optionally by role |
 | GET | `/api/users/{id}` | One user |
 | POST | `/api/users` | Create a user: `{"username","email","password","role"}` |
-| PUT | `/api/users/{id}` | Change `email`, `password`, `role` or `enabled` (all optional) |
+| PUT | `/api/users/{id}` | Change `email`, `password` or `enabled` (all optional; the role can't be changed) |
 | DELETE | `/api/users/{id}` | Delete a user (returns 409 if the user has orders; disable the account instead) |
-| GET | `/api/roles` | List the roles |
+| GET | `/api/roles` | List the roles (`ADMIN`, `CUSTOMER`) |
 
-Admins can't demote, disable or delete their own account. Customer and staff accounts can't be converted into each other.
+Admins can't disable or delete their own account.
 
-### 4.10 Reports (ADMIN, ADVANCED_USER)
+### 4.10 Reports (ADMIN only)
 
 Revenue counts only CONFIRMED, SHIPPED and DELIVERED orders.
 
@@ -451,7 +494,7 @@ Revenue counts only CONFIRMED, SHIPPED and DELIVERED orders.
 | GET | `/api/reports/earnings?period=daily&from=2026-10-01&to=2026-10-31` | Earnings per day. Default range: the last 30 days |
 | GET | `/api/reports/earnings?period=monthly` | Earnings per month. Default range: the last 12 months |
 | GET | `/api/reports/top-products?limit=10&from=&to=` | Top-selling products by units sold, with revenue. Default range: the last 30 days |
-| GET | `/api/reports/summary` | Total revenue, orders by status, active products, clients, low-stock products |
+| GET | `/api/reports/summary` | Total revenue, orders by status, active products, clients, low stock per size and color |
 | GET | `/api/reports/history` | Reports generated before (from the `reports` table) |
 | GET | `/api/reports/history/{id}` | One stored report, including its JSON data |
 
@@ -503,16 +546,16 @@ Every error has the same shape:
 
 The Angular app in `frontend/` is kept minimal on purpose. It uses every API group:
 
-- **Shop** (`/`): filter panel wired to the advanced search API, with sorting and pagination.
-- **Product page** (`/products/:id`): details, discount history and the real-time stock table from `/quantity`.
-- **Cart and checkout** (`/cart`): the cart is stored in localStorage. Checkout calls `POST /api/orders` and needs a customer login.
+- **Shop** (`/`): filter panel wired to the advanced search API, with sorting and pagination. Cards list the sizes and colors; a product with one variant goes straight to the cart, others link to the product page to choose.
+- **Product page** (`/products/:id`): customers see the price (with the offer end date), size and color buttons, a simple stock badge (In stock, Only 3 left, Out of stock) and Add to cart. Admins instead see the real-time stock table from `/quantity` (one row per size and color plus totals) and the discount history.
+- **Cart and checkout** (`/cart`): the cart is stored in localStorage, one line per product, size and color. Checkout calls `POST /api/orders` and needs a customer login.
 - **My orders** (`/orders`): the customer's orders, with cancel for pending ones.
-- **Admin area** (`/admin`): which tabs appear depends on the role.
-  - *Products:* create, edit, stock adjustment, discounts (ADMIN), delete.
+- **Admin area** (`/admin`): ADMIN only.
+  - *Products:* create and edit with a list of sizes and colors (each with its quantity), stock adjustment per size and color, delete, and discounts (apply now or for a date range, lower, remove).
   - *Catalog:* lookup tables.
   - *Orders:* status workflow.
   - *Reports:* summary, daily/monthly earnings, top sellers.
-  - *Users:* create, change role, enable/disable, delete.
+  - *Users:* create (as ADMIN or CUSTOMER), enable/disable, delete.
 
 An HTTP interceptor attaches the JWT to requests and logs the user out when the API returns 401. Route guards hide pages the role can't use.
 
@@ -533,4 +576,4 @@ backend/src/main/java/com/webstore/
 └── web/         REST controllers
 ```
 
-Tests are in `backend/src/test/java/com/webstore/`: `AuthApiTest`, `ProductSearchApiTest`, `OrderFlowApiTest`, `RoleAccessApiTest` and `ReportApiTest`.
+Tests are in `backend/src/test/java/com/webstore/`: `AuthApiTest`, `ProductSearchApiTest`, `OrderFlowApiTest`, `LookupApiTest`, `DiscountApiTest`, `ProductVariantApiTest`, `RoleAccessApiTest` and `ReportApiTest` (59 tests).

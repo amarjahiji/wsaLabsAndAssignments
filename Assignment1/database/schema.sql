@@ -74,11 +74,17 @@ CREATE TABLE `order_items` (
   `unit_price` decimal(10,2) NOT NULL,
   `order_id` bigint NOT NULL,
   `product_id` bigint NOT NULL,
+  `size_id` bigint NOT NULL,
+  `color_id` bigint NOT NULL,
   PRIMARY KEY (`id`),
   KEY `FKbioxgbv59vetrxe0ejfubep1w` (`order_id`),
   KEY `FKocimc7dtr037rh4ls4l95nlfi` (`product_id`),
+  KEY `fk_order_items_size` (`size_id`),
+  KEY `fk_order_items_color` (`color_id`),
   CONSTRAINT `FKbioxgbv59vetrxe0ejfubep1w` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`),
-  CONSTRAINT `FKocimc7dtr037rh4ls4l95nlfi` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`)
+  CONSTRAINT `FKocimc7dtr037rh4ls4l95nlfi` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`),
+  CONSTRAINT `fk_order_items_color` FOREIGN KEY (`color_id`) REFERENCES `colors` (`id`),
+  CONSTRAINT `fk_order_items_size` FOREIGN KEY (`size_id`) REFERENCES `sizes` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 CREATE TABLE `orders` (
   `id` bigint NOT NULL AUTO_INCREMENT,
@@ -92,33 +98,40 @@ CREATE TABLE `orders` (
   KEY `FKm2dep9derpoaehshbkkatam3v` (`client_id`),
   CONSTRAINT `FKm2dep9derpoaehshbkkatam3v` FOREIGN KEY (`client_id`) REFERENCES `clients` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+CREATE TABLE `product_variants` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `initial_quantity` int NOT NULL,
+  `color_id` bigint NOT NULL,
+  `product_id` bigint NOT NULL,
+  `size_id` bigint NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_product_variants_product_size_color` (`product_id`,`size_id`,`color_id`),
+  KEY `fk_product_variants_size` (`size_id`),
+  KEY `fk_product_variants_color` (`color_id`),
+  CONSTRAINT `fk_product_variants_color` FOREIGN KEY (`color_id`) REFERENCES `colors` (`id`),
+  CONSTRAINT `fk_product_variants_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`),
+  CONSTRAINT `fk_product_variants_size` FOREIGN KEY (`size_id`) REFERENCES `sizes` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 CREATE TABLE `products` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `active` bit(1) NOT NULL,
   `created_at` datetime(6) NOT NULL,
   `description` varchar(2000) DEFAULT NULL,
   `image_url` varchar(500) DEFAULT NULL,
-  `initial_quantity` int NOT NULL,
   `name` varchar(150) NOT NULL,
   `price` decimal(10,2) NOT NULL,
   `sku` varchar(40) NOT NULL,
   `updated_at` datetime(6) DEFAULT NULL,
   `brand_id` bigint NOT NULL,
   `category_id` bigint NOT NULL,
-  `color_id` bigint NOT NULL,
   `gender_id` bigint NOT NULL,
-  `size_id` bigint NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `UKfhmd06dsmj6k0n90swsh8ie9g` (`sku`),
   KEY `FKa3a4mpsfdf4d2y6r8ra3sc8mv` (`brand_id`),
   KEY `FKog2rp4qthbtt2lfyhfo32lsw9` (`category_id`),
-  KEY `FKebociq5k3b2tkcxh3q5dg4eed` (`color_id`),
   KEY `FKj0gej2h9bvwsij81v292xohex` (`gender_id`),
-  KEY `FKjtp03phh84ohguj0rhvlk81g7` (`size_id`),
   CONSTRAINT `FKa3a4mpsfdf4d2y6r8ra3sc8mv` FOREIGN KEY (`brand_id`) REFERENCES `brands` (`id`),
-  CONSTRAINT `FKebociq5k3b2tkcxh3q5dg4eed` FOREIGN KEY (`color_id`) REFERENCES `colors` (`id`),
   CONSTRAINT `FKj0gej2h9bvwsij81v292xohex` FOREIGN KEY (`gender_id`) REFERENCES `genders` (`id`),
-  CONSTRAINT `FKjtp03phh84ohguj0rhvlk81g7` FOREIGN KEY (`size_id`) REFERENCES `sizes` (`id`),
   CONSTRAINT `FKog2rp4qthbtt2lfyhfo32lsw9` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 CREATE TABLE `reports` (

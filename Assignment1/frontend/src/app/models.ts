@@ -23,8 +23,11 @@ export interface Product {
   gender: LookupRef;
   category: LookupRef;
   brand: LookupRef;
-  size: LookupRef;
-  color: LookupRef;
+  /** Distinct sizes and colors, and every size and color combination with its own stock. */
+  sizes: LookupRef[];
+  colors: LookupRef[];
+  variants: Variant[];
+  /** Totals over all variants. */
   initialQuantity: number;
   soldQuantity: number;
   currentQuantity: number;
@@ -35,17 +38,33 @@ export interface Product {
   createdAt: string;
 }
 
+export interface Variant {
+  id: number;
+  size: LookupRef;
+  color: LookupRef;
+  initialQuantity: number;
+  soldQuantity: number;
+  currentQuantity: number;
+  reservedQuantity: number;
+  availableQuantity: number;
+  inStock: boolean;
+}
+
+export interface VariantRequest {
+  sizeId: number;
+  colorId: number;
+  initialQuantity: number;
+}
+
 export interface ProductRequest {
   sku: string;
   name: string;
   description: string;
   price: number;
-  initialQuantity: number;
   genderId: number;
   categoryId: number;
   brandId: number;
-  sizeId: number;
-  colorId: number;
+  variants: VariantRequest[];
   imageUrl: string | null;
   active: boolean;
 }
@@ -67,6 +86,16 @@ export interface Quantity {
   reserved_quantity: number;
   available_quantity: number;
   in_stock: boolean;
+  variants: {
+    size: string;
+    color: string;
+    initial_quantity: number;
+    sold_quantity: number;
+    current_quantity: number;
+    reserved_quantity: number;
+    available_quantity: number;
+    in_stock: boolean;
+  }[];
 }
 
 export interface User {
@@ -96,6 +125,8 @@ export interface OrderItem {
   productId: number;
   productName: string;
   sku: string;
+  size: string;
+  color: string;
   quantity: number;
   unitPrice: number;
   discountPercentage: number;
@@ -155,11 +186,17 @@ export interface SummaryReport {
   ordersByStatus: Record<string, number>;
   activeProducts: number;
   totalClients: number;
-  lowStockProducts: { productId: number; name: string; sku: string; availableQuantity: number }[];
+  lowStockProducts: { productId: number; name: string; sku: string; size: string; color: string; availableQuantity: number }[];
 }
 
 export interface CartItem {
+  /** productId-sizeId-colorId: one cart line per size and color. */
+  key: string;
   productId: number;
+  sizeId: number;
+  colorId: number;
+  size: string;
+  color: string;
   name: string;
   unitPrice: number;
   quantity: number;

@@ -43,23 +43,23 @@ public class SizeController {
 
     @PostMapping("/api/sizes")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize(Authorities.STAFF)
-    @Operation(summary = "Create a size (ADMIN, ADVANCED_USER, SIMPLE_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "Create a size (ADMIN)")
     public SizeResponse create(@Valid @RequestBody SizeRequest request) {
         return sizeService.create(request);
     }
 
     @PutMapping("/api/sizes/{id}")
-    @PreAuthorize(Authorities.STAFF)
-    @Operation(summary = "Update a size (ADMIN, ADVANCED_USER, SIMPLE_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "Update a size (ADMIN)")
     public SizeResponse update(@PathVariable Long id, @Valid @RequestBody SizeRequest request) {
         return sizeService.update(id, request);
     }
 
     @DeleteMapping("/api/sizes/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize(Authorities.ADMIN_OR_ADVANCED)
-    @Operation(summary = "Delete a size that no product uses (ADMIN, ADVANCED_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "Delete a size that no product uses (ADMIN)")
     public void delete(@PathVariable Long id) {
         sizeService.delete(id);
     }

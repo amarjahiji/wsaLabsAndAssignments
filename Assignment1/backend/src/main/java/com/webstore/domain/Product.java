@@ -1,5 +1,6 @@
 package com.webstore.domain;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -8,11 +9,16 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
 
 @Entity
 @Table(name = "products")
@@ -34,10 +40,6 @@ public class Product {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
-    // Units received into stock. Current stock is not stored, it is calculated from orders (see StockService).
-    @Column(name = "initial_quantity", nullable = false)
-    private Integer initialQuantity;
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "gender_id", nullable = false)
     private Gender gender;
@@ -50,13 +52,10 @@ public class Product {
     @JoinColumn(name = "brand_id", nullable = false)
     private Brand brand;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "size_id", nullable = false)
-    private Size size;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "color_id", nullable = false)
-    private Color color;
+    // The size and color combinations the product is sold in, each with its own stock.
+    // Saved and deleted together with the product.
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ProductVariant> variants = new ArrayList<>();
 
     @Column(name = "image_url", length = 500)
     private String imageUrl;
@@ -120,14 +119,6 @@ public class Product {
         this.price = price;
     }
 
-    public Integer getInitialQuantity() {
-        return initialQuantity;
-    }
-
-    public void setInitialQuantity(Integer initialQuantity) {
-        this.initialQuantity = initialQuantity;
-    }
-
     public Gender getGender() {
         return gender;
     }
@@ -152,20 +143,25 @@ public class Product {
         this.brand = brand;
     }
 
-    public Size getSize() {
-        return size;
+    /** Variants in display order: by size (XS, S, M, ...), then color name. */
+    public List<ProductVariant> getVariants() {
+        return variants.stream()
+                .sorted(Comparator.comparing((ProductVariant v) -> v.getSize().getSortOrder())
+                        .thenComparing(v -> v.getSize().getName())
+                        .thenComparing(v -> v.getColor().getName()))
+                .toList();
     }
 
-    public void setSize(Size size) {
-        this.size = size;
+    public Optional<ProductVariant> findVariant(Long sizeId, Long colorId) {
+        return variants.stream().filter(v -> v.is(sizeId, colorId)).findFirst();
     }
 
-    public Color getColor() {
-        return color;
+    public void addVariant(Size size, Color color, int initialQuantity) {
+        variants.add(new ProductVariant(this, size, color, initialQuantity));
     }
 
-    public void setColor(Color color) {
-        this.color = color;
+    public void removeVariant(ProductVariant variant) {
+        variants.remove(variant);
     }
 
     public String getImageUrl() {

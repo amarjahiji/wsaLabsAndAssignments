@@ -1,7 +1,7 @@
 package com.webstore.service;
 
 /**
- * Stock figures for one product:
+ * Stock figures for one variant (or the total of a product):
  * current = initial - sold (confirmed, shipped, delivered), available = current - reserved (pending orders).
  */
 public record StockLevel(int initialQuantity, long soldQuantity, long reservedQuantity) {

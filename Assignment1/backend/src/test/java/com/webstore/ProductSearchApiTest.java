@@ -41,9 +41,10 @@ class ProductSearchApiTest extends ApiTestSupport {
 
     @Test
     void acceptsMultipleValuesPerFilter() throws Exception {
+        // XS: two kids products. XL: the puffer, plus Levi's 501 and the Puma hoodie, which also come in XL.
         mvc.perform(get("/api/products/search").param("size", "XS,XL").param("page_size", "50"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalElements").value(3));
+                .andExpect(jsonPath("$.totalElements").value(5));
     }
 
     @Test
@@ -85,9 +86,14 @@ class ProductSearchApiTest extends ApiTestSupport {
     void quantityIsInitialMinusSoldInConfirmedOrders() throws Exception {
         mvc.perform(get("/api/products/{id}/quantity", productIdBySku("NIKE-TS-M-BLK-M")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.initial_quantity").value(120))
+                // Totals over all five variants: 120 + 80 + 100 + 60 + 50.
+                .andExpect(jsonPath("$.initial_quantity").value(410))
                 .andExpect(jsonPath("$.sold_quantity").value(8))
-                .andExpect(jsonPath("$.current_quantity").value(112));
+                .andExpect(jsonPath("$.current_quantity").value(402))
+                // The seeded orders bought M / Black.
+                .andExpect(jsonPath("$.variants[?(@.size == 'M' && @.color == 'Black')].initial_quantity").value(120))
+                .andExpect(jsonPath("$.variants[?(@.size == 'M' && @.color == 'Black')].current_quantity").value(112))
+                .andExpect(jsonPath("$.variants[?(@.size == 'S' && @.color == 'Black')].sold_quantity").value(0));
         mvc.perform(get("/api/products/{id}/quantity", productIdBySku("ADI-TS-C-BLU-S")))
                 .andExpect(jsonPath("$.current_quantity").value(0))
                 .andExpect(jsonPath("$.in_stock").value(false));

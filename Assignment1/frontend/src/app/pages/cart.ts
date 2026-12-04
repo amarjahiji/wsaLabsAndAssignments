@@ -16,16 +16,16 @@ import { CartService } from '../cart.service';
     } @else {
       <table>
         <tr><th>Product</th><th>Unit price</th><th>Quantity</th><th>Total</th><th></th></tr>
-        @for (item of cart.items(); track item.productId) {
+        @for (item of cart.items(); track item.key) {
           <tr>
-            <td><a [routerLink]="['/products', item.productId]">{{ item.name }}</a></td>
+            <td><a [routerLink]="['/products', item.productId]">{{ item.name }}</a> <span class="muted">{{ item.size }} / {{ item.color }}</span></td>
             <td>{{ item.unitPrice | currency: 'EUR' }}</td>
             <td>
               <input type="number" min="1" [max]="item.maxQuantity" [ngModel]="item.quantity"
-                     (ngModelChange)="cart.setQuantity(item.productId, $event)" style="width: 70px" />
+                     (ngModelChange)="cart.setQuantity(item.key, $event)" style="width: 70px" />
             </td>
             <td>{{ item.unitPrice * item.quantity | currency: 'EUR' }}</td>
-            <td><button class="link" (click)="cart.remove(item.productId)">Remove</button></td>
+            <td><button class="link" (click)="cart.remove(item.key)">Remove</button></td>
           </tr>
         }
         <tr><th colspan="3">Total</th><th>{{ cart.total() | currency: 'EUR' }}</th><th></th></tr>
@@ -58,7 +58,7 @@ export class CartPage {
   checkout(): void {
     this.placing.set(true);
     this.error.set('');
-    const items = this.cart.items().map(i => ({ productId: i.productId, quantity: i.quantity }));
+    const items = this.cart.items().map(i => ({ productId: i.productId, sizeId: i.sizeId, colorId: i.colorId, quantity: i.quantity }));
     this.api.placeOrder(items, this.address).subscribe({
       next: order => {
         this.cart.clear();

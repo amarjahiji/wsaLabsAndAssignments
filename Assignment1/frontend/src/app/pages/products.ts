@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import { ApiService, errorMessage } from '../api.service';
 import { AuthService } from '../auth.service';
 import { CartService } from '../cart.service';
-import { Lookup, Page, Product } from '../models';
+import { Lookup, LookupRef, Page, Product } from '../models';
 
 @Component({
   selector: 'app-products',
@@ -72,7 +72,7 @@ import { Lookup, Page, Product } from '../models';
               <div class="card stack">
                 <a [routerLink]="['/products', product.id]"><strong>{{ product.name }}</strong></a>
                 <span class="muted">{{ product.brand.name }} · {{ product.category.name }} · {{ product.gender.name }}</span>
-                <span class="muted">Size {{ product.size.name }} · {{ product.color.name }}</span>
+                <span class="muted">Sizes {{ names(product.sizes) }} · {{ names(product.colors) }}</span>
                 <div>
                   @if (product.discountPercentage > 0) {
                     <span class="strike">{{ product.price | currency: 'EUR' }}</span>
@@ -83,14 +83,22 @@ import { Lookup, Page, Product } from '../models';
                   }
                 </div>
                 <div class="row">
-                  @if (product.inStock) {
-                    <span class="badge ok">{{ product.availableQuantity }} in stock</span>
-                  } @else {
+                  @if (!product.inStock) {
                     <span class="badge no">Out of stock</span>
+                  } @else if (auth.isAdmin()) {
+                    <span class="badge ok">{{ product.availableQuantity }} in stock</span>
+                  } @else if (product.availableQuantity <= 5) {
+                    <span class="badge sale">Only {{ product.availableQuantity }} left</span>
+                  } @else {
+                    <span class="badge ok">In stock</span>
                   }
                 </div>
-                @if (!auth.isStaff()) {
-                  <button [disabled]="!product.inStock" (click)="addToCart(product)">Add to cart</button>
+                @if (!auth.isAdmin()) {
+                  @if (product.variants.length === 1) {
+                    <button [disabled]="!product.inStock" (click)="addToCart(product)">Add to cart</button>
+                  } @else {
+                    <a class="button" [routerLink]="['/products', product.id]">Choose size and color</a>
+                  }
                 }
               </div>
             } @empty {
@@ -151,8 +159,12 @@ export class ProductsPage implements OnInit {
     this.search(0);
   }
 
+  names(values: LookupRef[]): string {
+    return values.map(v => v.name).join(', ');
+  }
+
   addToCart(product: Product): void {
-    this.cart.add(product);
+    this.cart.add(product, product.variants[0]);
     this.message.set(`Added "${product.name}" to the cart`);
   }
 

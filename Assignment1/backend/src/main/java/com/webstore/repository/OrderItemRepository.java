@@ -15,14 +15,14 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
 
     boolean existsByProductId(Long productId);
 
-    // Rows of [productId, total quantity] for the given order statuses.
+    // Rows of [productId, sizeId, colorId, total quantity] for the given order statuses.
     @Query("""
-            select oi.product.id, sum(oi.quantity) from OrderItem oi
+            select oi.product.id, oi.size.id, oi.color.id, sum(oi.quantity) from OrderItem oi
             where oi.product.id in :productIds and oi.order.status in :statuses
-            group by oi.product.id
+            group by oi.product.id, oi.size.id, oi.color.id
             """)
-    List<Object[]> sumQuantityByProduct(@Param("productIds") Collection<Long> productIds,
-                                        @Param("statuses") Collection<OrderStatus> statuses);
+    List<Object[]> sumQuantityByVariant(@Param("productIds") Collection<Long> productIds,
+                                               @Param("statuses") Collection<OrderStatus> statuses);
 
     @Query("""
             select new com.webstore.dto.TopProductEntry(

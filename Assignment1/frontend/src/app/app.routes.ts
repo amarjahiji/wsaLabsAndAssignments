@@ -1,10 +1,7 @@
 import { Routes } from '@angular/router';
 import { roleGuard } from './role.guard';
 
-const STAFF = ['ADMIN', 'ADVANCED_USER', 'SIMPLE_USER'];
-const MANAGERS = ['ADMIN', 'ADVANCED_USER'];
-
-// Pages are lazy loaded; the admin tabs are additionally restricted by role.
+// Pages are lazy loaded. The whole admin area is for ADMIN only; My orders is for CUSTOMER only.
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./pages/products').then(m => m.ProductsPage) },
   { path: 'products/:id', loadComponent: () => import('./pages/product-detail').then(m => m.ProductDetailPage) },
@@ -18,27 +15,15 @@ export const routes: Routes = [
   },
   {
     path: 'admin',
-    canActivate: [roleGuard(STAFF)],
+    canActivate: [roleGuard(['ADMIN'])],
     loadComponent: () => import('./pages/admin/admin-layout').then(m => m.AdminLayout),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'products' },
       { path: 'products', loadComponent: () => import('./pages/admin/admin-products').then(m => m.AdminProducts) },
       { path: 'catalog', loadComponent: () => import('./pages/admin/admin-catalog').then(m => m.AdminCatalog) },
-      {
-        path: 'orders',
-        canActivate: [roleGuard(MANAGERS)],
-        loadComponent: () => import('./pages/admin/admin-orders').then(m => m.AdminOrders)
-      },
-      {
-        path: 'reports',
-        canActivate: [roleGuard(MANAGERS)],
-        loadComponent: () => import('./pages/admin/admin-reports').then(m => m.AdminReports)
-      },
-      {
-        path: 'users',
-        canActivate: [roleGuard(['ADMIN'])],
-        loadComponent: () => import('./pages/admin/admin-users').then(m => m.AdminUsers)
-      }
+      { path: 'orders', loadComponent: () => import('./pages/admin/admin-orders').then(m => m.AdminOrders) },
+      { path: 'reports', loadComponent: () => import('./pages/admin/admin-reports').then(m => m.AdminReports) },
+      { path: 'users', loadComponent: () => import('./pages/admin/admin-users').then(m => m.AdminUsers) }
     ]
   },
   { path: '**', redirectTo: '' }

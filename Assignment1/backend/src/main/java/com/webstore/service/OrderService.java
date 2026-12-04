@@ -5,6 +5,7 @@ import com.webstore.domain.Order;
 import com.webstore.domain.OrderItem;
 import com.webstore.domain.OrderStatus;
 import com.webstore.domain.Product;
+import com.webstore.domain.ProductVariant;
 import com.webstore.domain.Role;
 import com.webstore.dto.OrderItemRequest;
 import com.webstore.dto.OrderRequest;
@@ -23,6 +24,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
@@ -59,23 +61,24 @@ public class OrderService {
         Client client = clientRepository.findByUserId(currentUser.id())
                 .orElseThrow(() -> ApiException.badRequest("Only customers with a client profile can place orders"));
 
-        // Merge repeated lines for the same product into one quantity.
-        Map<Long, Integer> quantities = new LinkedHashMap<>();
+        // Merge repeated lines for the same product, size and color into one quantity.
+        Map<VariantKey, Integer> quantities = new LinkedHashMap<>();
         for (OrderItemRequest item : request.items()) {
-            quantities.merge(item.productId(), item.quantity(), Integer::sum);
+            quantities.merge(new VariantKey(item.productId(), item.sizeId(), item.colorId()), item.quantity(), Integer::sum);
         }
+        Set<Long> productIds = quantities.keySet().stream().map(VariantKey::productId).collect(Collectors.toSet());
 
         // Lock the product rows (SELECT ... FOR UPDATE) so concurrent orders cannot oversell the same stock.
-        Map<Long, Product> products = productRepository.findAllByIdForUpdate(quantities.keySet()).stream()
+        Map<Long, Product> products = productRepository.findAllByIdForUpdate(productIds).stream()
                 .collect(Collectors.toMap(Product::getId, Function.identity()));
-        for (Long productId : quantities.keySet()) {
+        for (Long productId : productIds) {
             if (!products.containsKey(productId)) {
                 throw ApiException.notFound("Product " + productId + " not found");
             }
         }
 
-        Map<Long, StockLevel> levels = stockService.levelsOf(products.values());
-        Map<Long, BigDecimal> discounts = discountService.activePercentages(quantities.keySet());
+        Map<Long, ProductStock> stock = stockService.levelsOf(products.values());
+        Map<Long, BigDecimal> discounts = discountService.activePercentages(productIds);
 
         Order order = new Order();
         order.setClient(client);
@@ -84,22 +87,29 @@ public class OrderService {
         order.setShippingAddress(address == null || address.isBlank() ? client.getFullAddress() : address.trim());
 
         BigDecimal total = BigDecimal.ZERO;
-        for (Map.Entry<Long, Integer> entry : quantities.entrySet()) {
-            Product product = products.get(entry.getKey());
+        for (Map.Entry<VariantKey, Integer> entry : quantities.entrySet()) {
+            VariantKey key = entry.getKey();
+            Product product = products.get(key.productId());
             int quantity = entry.getValue();
             if (!product.isActive()) {
                 throw ApiException.badRequest("Product '" + product.getName() + "' is no longer available");
             }
-            long available = levels.get(product.getId()).availableQuantity();
+            ProductVariant variant = product.findVariant(key.sizeId(), key.colorId())
+                    .orElseThrow(() -> ApiException.badRequest("'" + product.getName()
+                            + "' is not sold in size " + key.sizeId() + " and color " + key.colorId()));
+            long available = stock.get(product.getId()).forVariant(key.sizeId(), key.colorId())
+                    .orElseThrow().availableQuantity();
             if (quantity > available) {
-                throw ApiException.conflict("Insufficient stock for '" + product.getName() + "': requested "
-                        + quantity + ", available " + available);
+                throw ApiException.conflict("Insufficient stock for '" + product.getName() + "' (" + variant.label()
+                        + "): requested " + quantity + ", available " + available);
             }
             // The discount active right now is frozen into the order item.
             BigDecimal discount = discounts.getOrDefault(product.getId(), BigDecimal.ZERO);
             BigDecimal finalPrice = Prices.applyDiscount(product.getPrice(), discount);
             OrderItem item = new OrderItem();
             item.setProduct(product);
+            item.setSize(variant.getSize());
+            item.setColor(variant.getColor());
             item.setQuantity(quantity);
             item.setUnitPrice(finalPrice);
             item.setDiscountPercentage(discount);
@@ -190,7 +200,7 @@ public class OrderService {
     }
 
     private void assertCanView(Order order) {
-        if (currentUser.canManageOrders()) {
+        if (currentUser.isAdmin()) {
             return;
         }
         if (currentUser.hasAnyRole(Role.CUSTOMER)) {
@@ -211,5 +221,9 @@ public class OrderService {
 
     private Order find(Long id) {
         return orderRepository.findById(id).orElseThrow(() -> ApiException.notFound("Order " + id + " not found"));
+    }
+
+    /** One product in one size and color, the unit that has its own stock. */
+    private record VariantKey(Long productId, Long sizeId, Long colorId) {
     }
 }

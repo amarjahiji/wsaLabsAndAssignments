@@ -45,15 +45,15 @@ public class DiscountController {
     }
 
     @GetMapping("/api/discounts")
-    @PreAuthorize(Authorities.STAFF)
-    @Operation(summary = "List all discounts, optionally only currently active ones (staff)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "List all discounts, optionally only currently active ones (ADMIN)")
     public List<DiscountResponse> list(@RequestParam(name = "current", defaultValue = "false") boolean current) {
         return discountService.list(current);
     }
 
     @GetMapping("/api/discounts/{id}")
-    @PreAuthorize(Authorities.STAFF)
-    @Operation(summary = "Get a discount (staff)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "Get a discount (ADMIN)")
     public DiscountResponse get(@PathVariable Long id) {
         return discountService.get(id);
     }

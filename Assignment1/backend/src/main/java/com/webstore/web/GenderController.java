@@ -43,23 +43,23 @@ public class GenderController {
 
     @PostMapping("/api/genders")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize(Authorities.STAFF)
-    @Operation(summary = "Create a gender (ADMIN, ADVANCED_USER, SIMPLE_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "Create a gender (ADMIN)")
     public GenderResponse create(@Valid @RequestBody GenderRequest request) {
         return genderService.create(request);
     }
 
     @PutMapping("/api/genders/{id}")
-    @PreAuthorize(Authorities.STAFF)
-    @Operation(summary = "Update a gender (ADMIN, ADVANCED_USER, SIMPLE_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "Update a gender (ADMIN)")
     public GenderResponse update(@PathVariable Long id, @Valid @RequestBody GenderRequest request) {
         return genderService.update(id, request);
     }
 
     @DeleteMapping("/api/genders/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize(Authorities.ADMIN_OR_ADVANCED)
-    @Operation(summary = "Delete a gender that no product uses (ADMIN, ADVANCED_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "Delete a gender that no product uses (ADMIN)")
     public void delete(@PathVariable Long id) {
         genderService.delete(id);
     }

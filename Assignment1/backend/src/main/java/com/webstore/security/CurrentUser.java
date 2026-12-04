@@ -46,11 +46,7 @@ public class CurrentUser {
                 .anyMatch(authority -> Arrays.stream(roles).anyMatch(role -> authority.equals("ROLE_" + role)));
     }
 
-    public boolean isStaff() {
-        return hasAnyRole(Role.ADMIN, Role.ADVANCED_USER, Role.SIMPLE_USER);
-    }
-
-    public boolean canManageOrders() {
-        return hasAnyRole(Role.ADMIN, Role.ADVANCED_USER);
+    public boolean isAdmin() {
+        return hasAnyRole(Role.ADMIN);
     }
 }

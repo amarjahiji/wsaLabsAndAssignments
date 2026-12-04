@@ -15,6 +15,7 @@ button:disabled { opacity: .5; cursor: default; }
 button.secondary { background: #fff; color: #222; }
 button.danger { background: #b3261e; border-color: #b3261e; }
 button.link { background: none; border: none; color: #1a4fa0; padding: 0; }
+a.button { display: inline-block; text-align: center; background: #222; color: #fff; border: 1px solid #222; border-radius: 4px; padding: 6px 12px; text-decoration: none; }
 table { width: 100%; border-collapse: collapse; background: #fff; }
 th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; vertical-align: top; }
 th { font-weight: 600; background: #f3f3f3; }
@@ -37,3 +38,17 @@ th { font-weight: 600; background: #f3f3f3; }
 .bar { height: 10px; background: #1a4fa0; border-radius: 2px; min-width: 1px; }
 .layout { display: grid; grid-template-columns: 220px 1fr; gap: 24px; }
 @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
+
+/* Admin products table: compact rows, one inline panel for stock or discount. */
+table.products tr.inactive td { opacity: .5; }
+table.products td.actions { white-space: nowrap; text-align: right; }
+table.products td.actions button { margin-left: 12px; }
+table.products td.actions button.on { font-weight: 600; text-decoration: underline; }
+button.link.danger { color: #b3261e; background: none; border: none; }
+table.products tr.panel td { background: #f7f8fa; border-bottom: 1px solid #e5e5e5; }
+label.inline { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; font-size: 13px; color: #555; }
+
+/* Size and color picker on the product page. */
+button.chip { background: #fff; color: #222; border: 1px solid #ccc; border-radius: 16px; padding: 4px 14px; }
+button.chip.on { background: #222; color: #fff; border-color: #222; }
+button.chip:disabled { text-decoration: line-through; }

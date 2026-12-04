@@ -21,7 +21,7 @@ import { EarningsReport, SummaryReport, TopProductsReport } from '../../models';
       </p>
       @if (s.lowStockProducts.length > 0) {
         <p><strong>Low stock:</strong>
-          @for (p of s.lowStockProducts; track p.productId) { {{ p.name }} ({{ p.availableQuantity }}) &nbsp; }
+          @for (p of s.lowStockProducts; track p.productId + p.size + p.color) { {{ p.name }} {{ p.size }} / {{ p.color }} ({{ p.availableQuantity }}) &nbsp; }
         </p>
       }
     }

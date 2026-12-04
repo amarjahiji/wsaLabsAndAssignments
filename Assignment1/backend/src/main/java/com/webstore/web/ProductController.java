@@ -81,29 +81,29 @@ public class ProductController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize(Authorities.STAFF)
-    @Operation(summary = "Create a product (ADMIN, ADVANCED_USER, SIMPLE_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "Create a product (ADMIN)")
     public ProductResponse create(@Valid @RequestBody ProductRequest request) {
         return productService.create(request);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize(Authorities.STAFF)
-    @Operation(summary = "Update a product (ADMIN, ADVANCED_USER, SIMPLE_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "Update a product (ADMIN)")
     public ProductResponse update(@PathVariable Long id, @Valid @RequestBody ProductRequest request) {
         return productService.update(id, request);
     }
 
     @PatchMapping("/{id}/stock")
-    @PreAuthorize(Authorities.STAFF)
-    @Operation(summary = "Add (positive) or remove (negative) units of stock (ADMIN, ADVANCED_USER, SIMPLE_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "Add (positive) or remove (negative) units of stock (ADMIN)")
     public QuantityResponse adjustStock(@PathVariable Long id, @Valid @RequestBody StockUpdateRequest request) {
         return productService.adjustStock(id, request);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize(Authorities.ADMIN_OR_ADVANCED)
-    @Operation(summary = "Delete a product, or deactivate it if it was already ordered (ADMIN, ADVANCED_USER)")
+    @PreAuthorize(Authorities.ADMIN)
+    @Operation(summary = "Delete a product, or deactivate it if it was already ordered (ADMIN)")
     public MessageResponse delete(@PathVariable Long id) {
         return productService.delete(id);
     }

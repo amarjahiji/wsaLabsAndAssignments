@@ -12,6 +12,7 @@ public record SummaryReport(
         long totalClients,
         List<LowStockEntry> lowStockProducts) {
 
-    public record LowStockEntry(Long productId, String name, String sku, long availableQuantity) {
+    public record LowStockEntry(Long productId, String name, String sku, String size, String color,
+                                long availableQuantity) {
     }
 }
