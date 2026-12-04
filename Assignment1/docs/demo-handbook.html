@@ -1,0 +1,1878 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clothing Store Demo Handbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<style>
+/* Layout: sticky contents rail on the left (wide screens) beside one reading column.
+   Every flow is drawn as a trace through four lanes: UI (Angular) → HTTP → API (Spring) → DB (MySQL). */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --surface-2: #e9edf3;
+  --fg: #172030;
+  --muted: #566176;
+  --line: #d8dee8;
+  --accent: #2b4c8c;
+  --accent-soft: #e2e9f6;
+  --fe: #b4233f;
+  --fe-soft: #fbe6eb;
+  --http: #8a5800;
+  --http-soft: #fbefd8;
+  --be: #27744a;
+  --be-soft: #e0f1e6;
+  --db: #1b6684;
+  --db-soft: #dfeef5;
+  --code-bg: #eef1f6;
+  --ok: #27744a;
+  --bad: #b4233f;
+
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "IBM Plex Sans Condensed", "IBM Plex Sans", "Arial Narrow", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f131a;
+    --surface: #161b24;
+    --surface-2: #1d2430;
+    --fg: #e3e8f0;
+    --muted: #98a3b6;
+    --line: #2a3242;
+    --accent: #93acdf;
+    --accent-soft: #1e2940;
+    --fe: #f07c95;
+    --fe-soft: #381b23;
+    --http: #e2b45c;
+    --http-soft: #33270f;
+    --be: #70c493;
+    --be-soft: #15301f;
+    --db: #6dbad7;
+    --db-soft: #132f3a;
+    --code-bg: #1a202b;
+    --ok: #70c493;
+    --bad: #f07c95;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f131a;
+  --surface: #161b24;
+  --surface-2: #1d2430;
+  --fg: #e3e8f0;
+  --muted: #98a3b6;
+  --line: #2a3242;
+  --accent: #93acdf;
+  --accent-soft: #1e2940;
+  --fe: #f07c95;
+  --fe-soft: #381b23;
+  --http: #e2b45c;
+  --http-soft: #33270f;
+  --be: #70c493;
+  --be-soft: #15301f;
+  --db: #6dbad7;
+  --db-soft: #132f3a;
+  --code-bg: #1a202b;
+  --ok: #70c493;
+  --bad: #f07c95;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+.shell {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 48px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 96px;
+}
+@media (max-width: 980px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 24px 72px; }
+}
+
+/* Contents rail */
+.toc {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 24px);
+  align-self: start;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  font-size: 14px;
+  padding-right: 4px;
+}
+.toc summary {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  list-style: none;
+  padding: 4px 0 10px;
+}
+.toc summary::-webkit-details-marker { display: none; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.toc ol ol { padding-left: 12px; margin: 2px 0 6px; border-left: 1px solid var(--line); }
+.toc a {
+  display: block;
+  padding: 3px 8px;
+  border-radius: 5px;
+  color: var(--muted);
+  text-decoration: none;
+  line-height: 1.4;
+}
+.toc a:hover { color: var(--fg); background: var(--surface-2); }
+.toc a.current { color: var(--fg); font-weight: 600; background: var(--accent-soft); }
+.toc ol ol a { font-size: 13px; padding: 2px 8px; }
+@media (max-width: 980px) {
+  .toc { position: static; max-height: none; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+  .toc summary { padding: 4px 0; }
+  .toc details[open] summary { padding-bottom: 10px; }
+}
+
+/* Reading column */
+.doc { min-width: 0; max-width: 860px; }
+.doc > section { padding-top: 8px; margin-bottom: 64px; scroll-margin-top: 24px; }
+.flow { scroll-margin-top: 24px; }
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.18; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.1rem); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: clamp(1.6rem, 3.4vw, 2rem); font-weight: 700; margin-bottom: 14px; }
+h3 { font-size: 1.32rem; font-weight: 700; margin: 34px 0 10px; }
+h4 { font-size: 1.02rem; font-weight: 700; margin: 22px 0 8px; }
+p { margin: 0 0 14px; max-width: 70ch; }
+ul, ol { margin: 0 0 14px; padding-left: 22px; max-width: 72ch; }
+li { margin: 3px 0; }
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.lede { font-size: 1.14rem; color: var(--fg); max-width: 62ch; }
+.muted { color: var(--muted); }
+small, .small { font-size: 13.5px; }
+strong { font-weight: 600; }
+
+code, kbd {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--code-bg);
+  border-radius: 4px;
+  padding: 0.08em 0.36em;
+  overflow-wrap: anywhere;
+}
+pre {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.55;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin: 0 0 16px;
+  overflow-x: auto;
+  white-space: pre;
+}
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre .c { color: var(--muted); }
+.code-label {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 10px 0 4px;
+}
+
+/* Tables */
+.tbl { overflow-x: auto; margin: 0 0 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; background: var(--surface-2); font-size: 13.5px; white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+td.num, th.num { text-align: right; }
+td.yes { color: var(--ok); font-weight: 700; text-align: center; }
+td.no { color: var(--muted); text-align: center; }
+td code, th code { white-space: nowrap; }
+
+/* Chips */
+.chip {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--fg);
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+.chip.role { background: var(--accent-soft); color: var(--accent); }
+.chip.pub { background: var(--surface-2); color: var(--muted); }
+.m { font-family: var(--font-mono); font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; letter-spacing: 0.03em; white-space: nowrap; }
+.m.get { background: var(--be-soft); color: var(--be); }
+.m.post { background: var(--accent-soft); color: var(--accent); }
+.m.put, .m.patch { background: var(--http-soft); color: var(--http); }
+.m.del { background: var(--fe-soft); color: var(--fe); }
+.op { font-family: var(--font-mono); font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.op.read { background: var(--surface-2); color: var(--muted); }
+.op.ins { background: var(--be-soft); color: var(--be); }
+.op.upd { background: var(--http-soft); color: var(--http); }
+.op.dlt { background: var(--fe-soft); color: var(--fe); }
+.op.none { background: var(--surface-2); color: var(--muted); }
+
+/* Garment hang-tag for SKUs */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 1px 8px 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 3px 10px 10px 3px;
+  background: var(--surface);
+  white-space: nowrap;
+}
+.tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid var(--muted); flex: none; }
+
+/* Overview layer cards */
+.layers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 22px 0 18px; }
+@media (max-width: 720px) { .layers { grid-template-columns: minmax(0, 1fr); } }
+.layer { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.layer .lane-name { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.layer.fe .lane-name { color: var(--fe); }
+.layer.be .lane-name { color: var(--be); }
+.layer.db .lane-name { color: var(--db); }
+.layer h3 { margin: 0; font-size: 1.15rem; }
+.layer p { margin: 0; font-size: 14.5px; color: var(--muted); }
+.layer .port { font-family: var(--font-mono); font-size: 13px; margin-top: auto; padding-top: 6px; }
+
+.facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 6px 0 22px; padding: 0; list-style: none; }
+.facts li { margin: 0; font-size: 14.5px; color: var(--muted); }
+.facts b { font-family: var(--font-display); font-size: 1.35rem; color: var(--fg); font-weight: 700; margin-right: 4px; }
+
+/* Callouts */
+.note, .warn, .say {
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 0 0 16px;
+  font-size: 15px;
+}
+.note { background: var(--accent-soft); }
+.warn { background: var(--http-soft); }
+.say { background: var(--be-soft); }
+.note p:last-child, .warn p:last-child, .say p:last-child, .note ul:last-child, .warn ul:last-child { margin-bottom: 0; }
+.note > b:first-child, .warn > b:first-child, .say > b:first-child { font-family: var(--font-display); }
+
+/* Diagrams */
+.diagram { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 0 0 18px; overflow-x: auto; }
+.diagram pre.mermaid { background: none; border: none; padding: 0; margin: 0; text-align: center; font-size: 13px; }
+.diagram .cap { font-size: 13px; color: var(--muted); margin: 10px 0 0; text-align: center; }
+
+/* Flow header */
+.flow { border-top: 1px solid var(--line); padding-top: 28px; margin-top: 36px; }
+.flow:first-of-type { margin-top: 18px; }
+.flow > h3 { margin-top: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 0 0 14px; font-size: 13.5px; }
+.meta .lbl { color: var(--muted); font-size: 12.5px; }
+.path { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+
+/* Request trace */
+.trace { list-style: none; margin: 0 0 18px; padding: 0; position: relative; max-width: none; }
+.trace > li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 0 0 12px;
+  position: relative;
+}
+.trace > li::before {
+  content: "";
+  position: absolute;
+  left: 25px;
+  top: 22px;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+.trace > li:last-child::before { display: none; }
+.lane {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-align: center;
+  padding: 3px 0;
+  border-radius: 5px;
+  align-self: start;
+  position: relative;
+  z-index: 1;
+}
+.trace .fe .lane { background: var(--fe-soft); color: var(--fe); }
+.trace .http .lane { background: var(--http-soft); color: var(--http); }
+.trace .be .lane { background: var(--be-soft); color: var(--be); }
+.trace .db .lane { background: var(--db-soft); color: var(--db); }
+.step { min-width: 0; font-size: 15px; }
+.step p { margin: 0 0 6px; }
+.step pre { margin: 6px 0 4px; }
+.step ul { margin: 4px 0 6px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 18px; font-size: 14px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .lane { display: inline-block; width: 46px; }
+.legend .fe { background: var(--fe-soft); color: var(--fe); }
+.legend .http { background: var(--http-soft); color: var(--http); }
+.legend .be { background: var(--be-soft); color: var(--be); }
+.legend .db { background: var(--db-soft); color: var(--db); }
+
+/* Database effect panel */
+.effect { background: var(--db-soft); border-radius: 8px; padding: 12px 16px; margin: 0 0 16px; }
+.effect h4 { margin: 0 0 8px; color: var(--db); font-size: 0.98rem; }
+.effect ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 5px; max-width: none; }
+.effect li { margin: 0; font-size: 14.5px; display: flex; gap: 8px; align-items: baseline; }
+.effect li .op { flex: none; }
+
+/* Table cards in the database section */
+.tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0 0 18px; }
+@media (max-width: 760px) { .tables { grid-template-columns: minmax(0, 1fr); } }
+.tcard { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.tcard h4 { margin: 0 0 4px; font-family: var(--font-mono); font-size: 15px; color: var(--db); }
+.tcard > p { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
+.cols { list-style: none; padding: 0; margin: 0 0 8px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55; max-width: none; }
+.cols li { margin: 0; display: flex; gap: 8px; justify-content: space-between; border-bottom: 1px dashed var(--line); padding: 2px 0; }
+.cols li:last-child { border-bottom: none; }
+.cols .t { color: var(--muted); text-align: right; }
+.tcard .who { font-size: 13px; color: var(--muted); margin: 0; }
+.tcard .who b { color: var(--fg); font-weight: 600; }
+
+/* Formula block */
+.formula { font-family: var(--font-mono); font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; margin: 0 0 16px; line-height: 1.9; overflow-x: auto; white-space: nowrap; }
+.formula b { color: var(--accent); font-weight: 600; }
+
+/* Demo script */
+.acts { list-style: none; padding: 0; margin: 0 0 18px; counter-reset: act; max-width: none; }
+.acts > li { counter-increment: act; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 0 0 12px; }
+.acts > li > h4 { margin: 0 0 8px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.acts > li > h4::before { content: "Act " counter(act); font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-weight: 500; letter-spacing: 0.04em; }
+.acts .time { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-weight: 400; margin-left: auto; }
+.acts ol { margin-bottom: 10px; }
+.acts .say { margin: 0; }
+
+/* Q&A */
+.qa { margin: 0 0 18px; }
+.qa dt { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; margin: 20px 0 6px; }
+.qa dd { margin: 0; max-width: 72ch; }
+.qa dd p { margin-bottom: 8px; }
+
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 760px) { .split { grid-template-columns: minmax(0, 1fr); } }
+.split > * { min-width: 0; }
+</style>
+
+<div class="shell">
+  <nav class="toc" aria-label="Contents">
+    <details id="toc-details" open>
+      <summary>Contents</summary>
+      <ol>
+        <li><a href="#overview">The project in one page</a></li>
+        <li><a href="#prepare">Before the demo</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#database">Database</a></li>
+        <li><a href="#stock">Stock and order status</a></li>
+        <li><a href="#security">Security and roles</a></li>
+        <li><a href="#backend">Inside the backend</a></li>
+        <li><a href="#frontend">Inside the frontend</a></li>
+        <li><a href="#flows">Every flow, click to row</a>
+          <ol>
+            <li><a href="#flow-start">App start</a></li>
+            <li><a href="#flow-register">Register</a></li>
+            <li><a href="#flow-login">Log in and log out</a></li>
+            <li><a href="#flow-search">Shop and search</a></li>
+            <li><a href="#flow-detail">Product page</a></li>
+            <li><a href="#flow-cart">Cart</a></li>
+            <li><a href="#flow-checkout">Checkout</a></li>
+            <li><a href="#flow-my-orders">My orders and cancel</a></li>
+            <li><a href="#flow-status">Order status (staff)</a></li>
+            <li><a href="#flow-product">Create and edit product</a></li>
+            <li><a href="#flow-stock-adjust">Adjust stock</a></li>
+            <li><a href="#flow-delete">Delete product</a></li>
+            <li><a href="#flow-discount">Apply discount</a></li>
+            <li><a href="#flow-catalog">Catalog lookups</a></li>
+            <li><a href="#flow-reports">Reports</a></li>
+            <li><a href="#flow-users">Users and roles</a></li>
+            <li><a href="#flow-errors">How errors travel</a></li>
+            <li><a href="#flow-api-only">API-only features</a></li>
+          </ol>
+        </li>
+        <li><a href="#api">Endpoint reference</a></li>
+        <li><a href="#demo">Demo script</a></li>
+        <li><a href="#qa">Questions you may get</a></li>
+        <li><a href="#limits">Weak spots to know</a></li>
+        <li><a href="#tests">Tests</a></li>
+        <li><a href="#files">Where the code lives</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main class="doc">
+
+<!-- ============================================================ OVERVIEW -->
+<section id="overview">
+  <div class="eyebrow">Assignment 1 · Web Services and Applications</div>
+  <h1>Clothing Store Demo Handbook</h1>
+  <p class="lede" style="margin-top:14px">A clothing web store where every action goes through a REST API. Angular runs in the browser, Spring Boot serves the API, and MySQL stores the data. This handbook follows each feature from the button you click to the rows that change in the database.</p>
+
+  <div class="layers">
+    <div class="layer fe">
+      <span class="lane-name">UI · frontend/</span>
+      <h3>Angular 22</h3>
+      <p>Standalone components, signals, lazy-loaded routes, one HTTP interceptor and one route guard. Deliberately minimal styling.</p>
+      <span class="port">localhost:4200</span>
+    </div>
+    <div class="layer be">
+      <span class="lane-name">API · backend/</span>
+      <h3>Spring Boot 4.1 · Java 25</h3>
+      <p>Web MVC, Spring Data JPA (Hibernate), Spring Security as a JWT resource server, Bean Validation, Swagger via springdoc.</p>
+      <span class="port">localhost:8080</span>
+    </div>
+    <div class="layer db">
+      <span class="lane-name">DB · docker-compose.yml</span>
+      <h3>MySQL in Docker</h3>
+      <p>Container <code>webstore-mysql</code>, database <code>webstore</code>, user <code>webstore</code>/<code>webstore</code>. Tables are created by Hibernate.</p>
+      <span class="port">localhost:3307</span>
+    </div>
+  </div>
+
+  <ul class="facts">
+    <li><b>13</b>tables</li>
+    <li><b>4</b>roles</li>
+    <li><b>18</b>seeded products</li>
+    <li><b>18</b>seeded orders</li>
+    <li><b>5</b>demo accounts</li>
+    <li><b>49</b>integration tests</li>
+  </ul>
+
+  <div class="say">
+    <b>The 30-second pitch.</b>
+    <p>"This is a clothing store built as a set of RESTful web services. The Angular frontend never touches the database. It only calls the API. The API is a Spring Boot application secured with JWT and four roles: admin, advanced user, simple user and customer. Customers search the catalogue with any combination of filters, see live stock, and place orders. Staff manage products, discounts, orders and users, and generate earnings reports. Stock is never stored as a number we update by hand. It is calculated from the orders table every time, so it can't drift, and row locking stops two customers from buying the last item at the same time."</p>
+  </div>
+
+  <h3>What the assignment asked for, and where it lives</h3>
+  <div class="tbl"><table>
+    <tr><th>Requirement</th><th>How it is met</th><th>Flow</th></tr>
+    <tr><td>Product management</td><td>CRUD on <code>/api/products</code> plus stock adjustment and soft delete</td><td><a href="#flow-product">Create and edit</a></td></tr>
+    <tr><td>Advanced search</td><td><code>GET /api/products/search</code> with gender, category, brand, size, color, price range, availability, text, sort, paging</td><td><a href="#flow-search">Shop and search</a></td></tr>
+    <tr><td>Real-time quantity</td><td><code>GET /api/products/{id}/quantity</code>, calculated from order rows</td><td><a href="#flow-detail">Product page</a></td></tr>
+    <tr><td>Discounts</td><td>Percentage per product with start and end date; highest active discount wins</td><td><a href="#flow-discount">Apply discount</a></td></tr>
+    <tr><td>Orders and clients</td><td>Customers place and cancel orders; staff move them through a status workflow</td><td><a href="#flow-checkout">Checkout</a>, <a href="#flow-status">Status</a></td></tr>
+    <tr><td>Three user levels</td><td>ADMIN, ADVANCED_USER, SIMPLE_USER (plus CUSTOMER for shoppers)</td><td><a href="#security">Security</a></td></tr>
+    <tr><td>Reports</td><td>Daily and monthly earnings, top sellers, store summary; each report stored in <code>reports</code></td><td><a href="#flow-reports">Reports</a></td></tr>
+    <tr><td>API documentation</td><td>Swagger UI at <code>/swagger-ui.html</code>, plus <code>README.md</code></td><td><a href="#flow-api-only">API-only</a></td></tr>
+  </table></div>
+</section>
+
+<!-- ============================================================ PREPARE -->
+<section id="prepare">
+  <div class="eyebrow">Run it</div>
+  <h2>Before the demo</h2>
+  <p>Start the three parts in this order, each in its own terminal, from the <code>Assignment1</code> folder.</p>
+  <div class="code-label">1 · Database</div>
+<pre><code>docker compose up -d
+docker compose ps        <span class="c"># wait until webstore-mysql shows "healthy"</span></code></pre>
+  <div class="code-label">2 · Backend (creates tables and seeds demo data on first start)</div>
+<pre><code>cd backend
+./mvnw spring-boot:run   <span class="c"># API on http://localhost:8080, Swagger on /swagger-ui.html</span></code></pre>
+  <div class="code-label">3 · Frontend</div>
+<pre><code>cd frontend
+npm install
+npm start                <span class="c"># open http://localhost:4200</span></code></pre>
+
+  <div class="warn">
+    <b>Reseed on the day of the demo.</b>
+    <p>All seeded dates are relative to the moment the data was seeded: orders are spread over the 200 days before, the 25% "Winter sale" on the puffer jacket runs from 10 days before to 20 days after, and the two PENDING orders are from that day and the day before. A database seeded weeks ago gives you an expired sale and a thin "last 30 days" report. The README's sample output was produced on 8 November 2026. If your database still dates from then, the 25% sale already ended on 28 November.</p>
+<pre><code>docker compose down -v &amp;&amp; docker compose up -d   <span class="c"># wipes the volume</span>
+<span class="c"># then restart the backend: DataSeeder sees an empty roles table and seeds again</span></code></pre>
+  </div>
+
+  <h3>Demo accounts</h3>
+  <div class="tbl"><table>
+    <tr><th>Username</th><th>Password</th><th>Role</th><th>What you can show with it</th></tr>
+    <tr><td><code>admin</code></td><td><code>admin123</code></td><td><span class="chip role">ADMIN</span></td><td>Everything: discounts, users, deletes, reports</td></tr>
+    <tr><td><code>advanced</code></td><td><code>advanced123</code></td><td><span class="chip role">ADVANCED_USER</span></td><td>Orders tab, Reports tab, deletes. No Users tab, no discounts</td></tr>
+    <tr><td><code>simple</code></td><td><code>simple123</code></td><td><span class="chip role">SIMPLE_USER</span></td><td>Products and Catalog only. No delete buttons</td></tr>
+    <tr><td><code>john</code></td><td><code>john123</code></td><td><span class="chip role">CUSTOMER</span></td><td>Client John Doe, Prishtina. Has pending order #17</td></tr>
+    <tr><td><code>emma</code></td><td><code>emma123</code></td><td><span class="chip role">CUSTOMER</span></td><td>Client Emma Smith, London. Has pending order #18</td></tr>
+  </table></div>
+
+  <div class="note">
+    <b>Two users at once need two browsers.</b>
+    <p>The login token (<code>webstore.auth</code>) and the cart (<code>webstore.cart</code>) live in <code>localStorage</code>, which every tab of the same browser profile shares. Logging in as emma in a second tab logs out john in the first. For the overselling demo, use a normal window and a private window, or two different browsers.</p>
+  </div>
+
+  <h3>Seed data worth remembering</h3>
+  <p>On a fresh database the ids follow the seed order, so product and order ids below are stable.</p>
+  <div class="tbl"><table>
+    <tr><th>Product</th><th>SKU</th><th class="num">Price</th><th>Why it is useful</th></tr>
+    <tr><td>#8 Tommy Hilfiger Padded Puffer Jacket</td><td><span class="tag">TH-JKT-M-NVY-XL</span></td><td class="num">€189.00</td><td>25% Winter sale → €141.75</td></tr>
+    <tr><td>#5 Zara Midi Wrap Dress</td><td><span class="tag">ZARA-DRS-W-RED-M</span></td><td class="num">€59.90</td><td>15% promo with no end date → €50.92</td></tr>
+    <tr><td>#3 Adidas Tiro Track Jacket</td><td><span class="tag">ADI-JKT-M-NVY-L</span></td><td class="num">€74.99</td><td>Has an expired 10% discount (shows as Inactive)</td></tr>
+    <tr><td>#16 Nike Windrunner Women's Jacket</td><td><span class="tag">NIKE-JKT-W-BLK-M</span></td><td class="num">€99.99</td><td>Stock 3: 1 sold, 1 reserved, <b>1 available</b>. Best stock demo</td></tr>
+    <tr><td>#17 Adidas Kids 3-Stripes T-Shirt</td><td><span class="tag">ADI-TS-C-BLU-S</span></td><td class="num">€17.99</td><td>Stock 6, all 6 sold → <b>out of stock</b>, top seller</td></tr>
+    <tr><td>#7 Tommy Hilfiger Signature Polo Shirt</td><td><span class="tag">TH-SHT-W-RED-M</span></td><td class="num">€69.00</td><td>The single match for the assignment's women + Tommy Hilfiger + M + red + €20–100 search</td></tr>
+    <tr><td>#1 Nike Dri-FIT Training T-Shirt</td><td><span class="tag">NIKE-TS-M-BLK-M</span></td><td class="num">€29.99</td><td>Stock 120, 8 sold → 112 (the README's quantity example)</td></tr>
+  </table></div>
+  <p class="small muted">Orders: 18 in total. PENDING 2 (#17 john, #18 emma), CONFIRMED 2, SHIPPED 2, DELIVERED 11, CANCELLED 1. Revenue from confirmed, shipped and delivered orders on a fresh database: <b>€2,053.52</b>. Seeded orders were written at list price, without discounts.</p>
+</section>
+
+<!-- ============================================================ ARCHITECTURE -->
+<section id="architecture">
+  <div class="eyebrow">Big picture</div>
+  <h2>Architecture</h2>
+  <p>Three processes talk over HTTP and JDBC. In development the browser only ever talks to the Angular dev server on port 4200. Anything under <code>/api</code> is forwarded to Spring Boot by <code>frontend/proxy.conf.json</code>, so from the browser's point of view the API is on the same origin.</p>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart LR
+  B(["Browser running the Angular app"]) -->|"/api/... same origin"| N["ng serve :4200 with proxy.conf.json"]
+  N -->|"forwards to :8080"| S["Spring Boot API :8080"]
+  S -->|"JDBC :3307"| M[("MySQL in Docker, database webstore")]
+  W(["Swagger UI or curl"]) -->|"direct"| S
+</pre>
+    <p class="cap">The browser never connects to MySQL. Only the backend has database credentials.</p>
+  </div>
+
+  <h3>The backend is split into layers</h3>
+  <div class="tbl"><table>
+    <tr><th>Package</th><th>Job</th><th>Examples</th></tr>
+    <tr><td><code>web</code></td><td>REST controllers. Map URLs and query params, check roles with <code>@PreAuthorize</code>, validate bodies with <code>@Valid</code></td><td><code>ProductController</code>, <code>OrderController</code>, <code>CategoryController</code></td></tr>
+    <tr><td><code>service</code></td><td>Business rules inside transactions</td><td><code>OrderService.place</code>, <code>StockService</code>, <code>ReportService</code></td></tr>
+    <tr><td><code>repository</code></td><td>Spring Data interfaces. Derived queries, JPQL aggregates, row locking</td><td><code>ProductRepository.findAllByIdForUpdate</code></td></tr>
+    <tr><td><code>domain</code></td><td>JPA entities, one per table</td><td><code>Product</code>, <code>Order</code>, <code>OrderStatus</code></td></tr>
+    <tr><td><code>dto</code></td><td>Java records for request and response bodies, with validation annotations</td><td><code>ProductRequest</code>, <code>OrderResponse</code></td></tr>
+    <tr><td><code>security</code></td><td>Token creation, reading the current user, JSON 401/403</td><td><code>JwtService</code>, <code>CurrentUser</code></td></tr>
+    <tr><td><code>config</code></td><td>Security rules, Swagger, demo data</td><td><code>SecurityConfig</code>, <code>DataSeeder</code></td></tr>
+    <tr><td><code>exception</code></td><td>One JSON error format for everything</td><td><code>ApiException</code>, <code>GlobalExceptionHandler</code></td></tr>
+    <tr><td><code>util</code></td><td>Small helpers</td><td><code>Prices.applyDiscount</code>, <code>Slugs.of</code></td></tr>
+  </table></div>
+  <p>A request always goes <b>controller → service → repository → database</b>, and entities are turned into DTO records before they leave the service. The frontend never sees an entity: every controller returns DTO records, including the five lookup controllers.</p>
+</section>
+
+<!-- ============================================================ DATABASE -->
+<section id="database">
+  <div class="eyebrow">MySQL · database/schema.sql</div>
+  <h2>Database</h2>
+  <p>Hibernate creates and updates the tables from the entity classes (<code>spring.jpa.hibernate.ddl-auto=update</code>). <code>database/schema.sql</code> is a mysqldump of the result, kept for documentation. There are 13 tables.</p>
+
+  <div class="diagram">
+<pre class="mermaid">
+erDiagram
+  roles ||--o{ users : "role_id"
+  users ||--o| clients : "user_id"
+  clients ||--o{ orders : "client_id"
+  orders ||--|{ order_items : "order_id"
+  products ||--o{ order_items : "product_id"
+  products ||--o{ discounts : "product_id"
+  genders ||--o{ products : "gender_id"
+  categories ||--o{ products : "category_id"
+  brands ||--o{ products : "brand_id"
+  sizes ||--o{ products : "size_id"
+  colors ||--o{ products : "color_id"
+  reports {
+    bigint id PK
+    varchar type
+    mediumtext data
+  }
+</pre>
+    <p class="cap"><code>reports</code> has no foreign keys. It is a log of generated reports.</p>
+  </div>
+
+  <h3>Every table</h3>
+  <div class="tables">
+    <div class="tcard">
+      <h4>products</h4>
+      <p>The main resource. One row is one sellable item in one size and one color.</p>
+      <ul class="cols">
+        <li><span>id</span><span class="t">bigint PK</span></li>
+        <li><span>sku</span><span class="t">varchar(40) UNIQUE</span></li>
+        <li><span>name / description</span><span class="t">varchar(150) / (2000)</span></li>
+        <li><span>price</span><span class="t">decimal(10,2) list price</span></li>
+        <li><span>initial_quantity</span><span class="t">int, units received</span></li>
+        <li><span>gender_id, category_id, brand_id, size_id, color_id</span><span class="t">FK, NOT NULL</span></li>
+        <li><span>image_url</span><span class="t">varchar(500)</span></li>
+        <li><span>active</span><span class="t">bit, soft delete</span></li>
+        <li><span>created_at / updated_at</span><span class="t">datetime(6)</span></li>
+      </ul>
+      <p class="who"><b>Written by:</b> Admin → Products (create, edit, stock, delete), seeder.</p>
+    </div>
+    <div class="tcard">
+      <h4>orders</h4>
+      <p>One row per checkout.</p>
+      <ul class="cols">
+        <li><span>id</span><span class="t">bigint PK</span></li>
+        <li><span>client_id</span><span class="t">FK → clients</span></li>
+        <li><span>status</span><span class="t">enum PENDING…CANCELLED</span></li>
+        <li><span>total_amount</span><span class="t">decimal(12,2)</span></li>
+        <li><span>shipping_address</span><span class="t">varchar(500)</span></li>
+        <li><span>created_at / updated_at</span><span class="t">datetime(6)</span></li>
+      </ul>
+      <p class="who"><b>Written by:</b> checkout (INSERT), cancel and status change (UPDATE).</p>
+    </div>
+    <div class="tcard">
+      <h4>order_items</h4>
+      <p>The lines of an order. Prices are copied in, so old orders never change when prices or discounts change.</p>
+      <ul class="cols">
+        <li><span>id</span><span class="t">bigint PK</span></li>
+        <li><span>order_id / product_id</span><span class="t">FK, NOT NULL</span></li>
+        <li><span>quantity</span><span class="t">int</span></li>
+        <li><span>unit_price</span><span class="t">decimal(10,2) after discount</span></li>
+        <li><span>discount_percentage</span><span class="t">decimal(5,2)</span></li>
+        <li><span>line_total</span><span class="t">decimal(12,2)</span></li>
+      </ul>
+      <p class="who"><b>Written by:</b> checkout only (cascaded from the order).</p>
+    </div>
+    <div class="tcard">
+      <h4>discounts</h4>
+      <p>A percentage per product for a date range. The highest one active today applies.</p>
+      <ul class="cols">
+        <li><span>id</span><span class="t">bigint PK</span></li>
+        <li><span>product_id</span><span class="t">FK → products</span></li>
+        <li><span>percentage</span><span class="t">decimal(5,2), 0.01–99.99</span></li>
+        <li><span>description</span><span class="t">varchar(255)</span></li>
+        <li><span>start_date / end_date</span><span class="t">date / date NULL = open</span></li>
+        <li><span>active</span><span class="t">bit</span></li>
+        <li><span>created_by / created_at</span><span class="t">username / datetime</span></li>
+      </ul>
+      <p class="who"><b>Written by:</b> Admin → Products discount column; <code>PUT</code>/<code>DELETE /api/discounts/{id}</code>.</p>
+    </div>
+    <div class="tcard">
+      <h4>users</h4>
+      <p>Login accounts for staff and customers.</p>
+      <ul class="cols">
+        <li><span>id</span><span class="t">bigint PK</span></li>
+        <li><span>username</span><span class="t">varchar(50) UNIQUE</span></li>
+        <li><span>email</span><span class="t">varchar(120) UNIQUE</span></li>
+        <li><span>password</span><span class="t">BCrypt hash, $2a$10$…</span></li>
+        <li><span>role_id</span><span class="t">FK → roles</span></li>
+        <li><span>enabled</span><span class="t">bit</span></li>
+        <li><span>created_at</span><span class="t">datetime(6)</span></li>
+      </ul>
+      <p class="who"><b>Written by:</b> Register, Admin → Users, seeder.</p>
+    </div>
+    <div class="tcard">
+      <h4>clients</h4>
+      <p>Customer details, one-to-one with a CUSTOMER user. Orders point here, not at users.</p>
+      <ul class="cols">
+        <li><span>id</span><span class="t">bigint PK</span></li>
+        <li><span>user_id</span><span class="t">FK → users, UNIQUE</span></li>
+        <li><span>first_name / last_name</span><span class="t">varchar(60)</span></li>
+        <li><span>email, phone</span><span class="t">varchar(120), (30)</span></li>
+        <li><span>address, city, postal_code, country</span><span class="t">varchar</span></li>
+        <li><span>created_at</span><span class="t">datetime(6)</span></li>
+      </ul>
+      <p class="who"><b>Written by:</b> Register, admin creating a CUSTOMER, <code>PUT /api/clients/…</code>.</p>
+    </div>
+    <div class="tcard">
+      <h4>roles</h4>
+      <p>The four roles. Fixed data.</p>
+      <ul class="cols">
+        <li><span>id</span><span class="t">bigint PK</span></li>
+        <li><span>name</span><span class="t">varchar(30) UNIQUE</span></li>
+        <li><span>description</span><span class="t">varchar(255)</span></li>
+      </ul>
+      <p class="who"><b>Written by:</b> seeder only. ADMIN=1, ADVANCED_USER=2, SIMPLE_USER=3, CUSTOMER=4.</p>
+    </div>
+    <div class="tcard">
+      <h4>genders · categories · brands · sizes · colors</h4>
+      <p>Five lookup tables with the same shape. Each has its own entity class (<code>Gender</code>, <code>Category</code>, <code>Brand</code>, <code>Size</code>, <code>Color</code>) with id, name and slug written out, and no shared base class.</p>
+      <ul class="cols">
+        <li><span>id</span><span class="t">bigint PK</span></li>
+        <li><span>name</span><span class="t">varchar(60) UNIQUE</span></li>
+        <li><span>slug</span><span class="t">varchar(80) UNIQUE</span></li>
+        <li><span>description (categories, brands)</span><span class="t">varchar(500)</span></li>
+        <li><span>hex_code (colors)</span><span class="t">varchar(7)</span></li>
+        <li><span>sort_order (sizes)</span><span class="t">int</span></li>
+      </ul>
+      <p class="who"><b>Written by:</b> Admin → Catalog, seeder.</p>
+    </div>
+    <div class="tcard">
+      <h4>reports</h4>
+      <p>Every earnings or top-products report generated, with its result as JSON.</p>
+      <ul class="cols">
+        <li><span>id</span><span class="t">bigint PK</span></li>
+        <li><span>type</span><span class="t">EARNINGS_DAILY / _MONTHLY / TOP_PRODUCTS</span></li>
+        <li><span>parameters</span><span class="t">e.g. from=…&amp;to=…</span></li>
+        <li><span>generated_by</span><span class="t">username from the token</span></li>
+        <li><span>generated_at</span><span class="t">datetime(6)</span></li>
+        <li><span>data</span><span class="t">mediumtext JSON</span></li>
+      </ul>
+      <p class="who"><b>Written by:</b> every call to the earnings and top-products endpoints.</p>
+    </div>
+  </div>
+
+  <h3>Design decisions to explain</h3>
+  <ul>
+    <li><b>No stock column.</b> <code>products.initial_quantity</code> is the only stored number. Sold, reserved and available are calculated from <code>order_items</code> joined to <code>orders</code>. See <a href="#stock">Stock and order status</a>.</li>
+    <li><b>Prices are frozen in <code>order_items</code>.</b> The unit price after discount, the discount percentage and the line total are copied at checkout, so a later price change or a new discount never rewrites history or reports.</li>
+    <li><b>Lookups have slugs.</b> <code>Slugs.of</code> lowercases the name and replaces every run of non-alphanumeric characters with <code>_</code>: <code>Tommy Hilfiger</code> → <code>tommy_hilfiger</code>, <code>Levi's</code> → <code>levi_s</code>, <code>H&amp;M</code> → <code>h_m</code>, <code>T-Shirts</code> → <code>t_shirts</code>. Search matches on the slug, so filters are case-insensitive and URL-friendly. The slug is set inside each entity's <code>setName</code> (for example <code>Category.setName</code>), so it can never get out of sync with the name.</li>
+    <li><b>Soft delete for products.</b> A product that appears in any order can't be removed because <code>order_items.product_id</code> points at it. It is set to <code>active = 0</code> instead and disappears from the shop.</li>
+    <li><b>Orders belong to clients, not users.</b> Staff accounts have no client row and can't place orders. A customer's user row holds login data, the client row holds shopping data.</li>
+    <li><b>Status is stored as text.</b> <code>@Enumerated(EnumType.STRING)</code> becomes a MySQL <code>enum(...)</code> column, so the database shows <code>PENDING</code>, not <code>0</code>.</li>
+    <li><b>Timestamps are automatic.</b> <code>@PrePersist</code> sets <code>created_at</code>, <code>@PreUpdate</code> sets <code>updated_at</code> on products and orders.</li>
+    <li><b>Seeding is idempotent.</b> <code>DataSeeder</code> runs at startup only when the <code>roles</code> table is empty, and can be switched off with <code>SEED_DATA=false</code>.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ STOCK -->
+<section id="stock">
+  <div class="eyebrow">The core rule</div>
+  <h2>Stock and order status</h2>
+  <p>Stock is a calculation over the orders, done in <code>StockService</code> and the <code>StockLevel</code> record. Which orders count depends on their status.</p>
+  <div class="formula">
+    <b>sold</b>      = Σ quantity in orders with status CONFIRMED, SHIPPED or DELIVERED<br>
+    <b>reserved</b>  = Σ quantity in orders with status PENDING<br>
+    <b>current</b>   = initial_quantity − sold<br>
+    <b>available</b> = max(0, current − reserved)          <span class="muted">in stock ⇔ available &gt; 0</span>
+  </div>
+  <p>Those sets are constants on the enum, so every query uses the same definition:</p>
+<pre><code><span class="c">// domain/OrderStatus.java</span>
+SOLD      = EnumSet.of(CONFIRMED, SHIPPED, DELIVERED);   <span class="c">// counts as sold, counts as revenue</span>
+RESERVED  = EnumSet.of(PENDING);                         <span class="c">// holds units, not revenue yet</span>
+COMMITTED = EnumSet.of(PENDING, CONFIRMED, SHIPPED, DELIVERED);  <span class="c">// used by the availability search filter</span></code></pre>
+
+  <h3>Worked example: Nike Windrunner (#16)</h3>
+  <div class="tbl"><table>
+    <tr><th>Row</th><th>Status</th><th class="num">Units</th><th>Counts as</th></tr>
+    <tr><td>products.initial_quantity</td><td></td><td class="num">3</td><td>initial</td></tr>
+    <tr><td>order #14, emma</td><td><span class="chip">SHIPPED</span></td><td class="num">1</td><td>sold</td></tr>
+    <tr><td>order #17, john</td><td><span class="chip">PENDING</span></td><td class="num">1</td><td>reserved</td></tr>
+    <tr><th>Result</th><th colspan="3">initial 3 · sold 1 · current 2 · reserved 1 · <b>available 1</b></th></tr>
+  </table></div>
+
+  <h3>What each status change does</h3>
+  <div class="diagram">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> PENDING : customer places order
+  PENDING --> CONFIRMED : staff
+  PENDING --> CANCELLED : staff, or the customer
+  CONFIRMED --> SHIPPED : staff
+  CONFIRMED --> CANCELLED : staff
+  SHIPPED --> DELIVERED : staff
+  DELIVERED --> [*]
+  CANCELLED --> [*]
+</pre>
+    <p class="cap">Rules live in <code>OrderStatus.canTransitionTo</code>. Anything else returns 400.</p>
+  </div>
+  <div class="tbl"><table>
+    <tr><th>Change</th><th>reserved</th><th>sold</th><th>current</th><th>available</th><th>revenue</th></tr>
+    <tr><td>new order (PENDING)</td><td>+q</td><td></td><td></td><td>−q</td><td></td></tr>
+    <tr><td>PENDING → CONFIRMED</td><td>−q</td><td>+q</td><td>−q</td><td>no change</td><td>+total</td></tr>
+    <tr><td>PENDING → CANCELLED</td><td>−q</td><td></td><td></td><td>+q</td><td></td></tr>
+    <tr><td>CONFIRMED → SHIPPED → DELIVERED</td><td></td><td></td><td></td><td>no change</td><td>no change</td></tr>
+    <tr><td>CONFIRMED → CANCELLED</td><td></td><td>−q</td><td>+q</td><td>+q</td><td>−total</td></tr>
+  </table></div>
+  <p>Cancelling never needs a "put stock back" step. The cancelled order simply stops matching any of the status sets.</p>
+
+  <h3>Restocking</h3>
+  <p>The only stored number, <code>initial_quantity</code>, is raised by <code>PATCH /api/products/{id}/stock</code> with a positive adjustment. It can't go below sold + reserved, so you can never take away units that customers already bought or hold.</p>
+</section>
+
+<!-- ============================================================ SECURITY -->
+<section id="security">
+  <div class="eyebrow">Authentication and authorization</div>
+  <h2>Security and roles</h2>
+  <p>The API is stateless. There is no server session and no cookie. Logging in returns a signed JSON Web Token, and the client sends it back on every request in the <code>Authorization: Bearer …</code> header. Because nothing is stored in cookies, CSRF protection is switched off.</p>
+
+  <h3>What is inside the token</h3>
+<pre><code><span class="c">// header</span>
+{ "alg": "HS256" }
+<span class="c">// payload, built in security/JwtService.generateToken</span>
+{
+  "iss":   "webstore-api",
+  "sub":   "john",          <span class="c">// username</span>
+  "uid":   4,               <span class="c">// users.id, used to find the client</span>
+  "roles": ["CUSTOMER"],    <span class="c">// becomes authority ROLE_CUSTOMER</span>
+  "iat":   1796378400,
+  "exp":   1796382000       <span class="c">// iat + 60 minutes</span>
+}
+<span class="c">// signature = HMAC-SHA256(header.payload, app.jwt.secret)   secret must be at least 32 bytes</span></code></pre>
+  <p>The token is signed, not encrypted. Anyone can read it (for example at jwt.io), but nobody can change it without the secret, because the signature would no longer match.</p>
+
+  <h3>How a request is checked</h3>
+  <ol>
+    <li><b>Token check.</b> If an <code>Authorization: Bearer</code> header is present, the OAuth2 resource server filter verifies the HS256 signature, the expiry and the issuer <code>webstore-api</code> (<code>SecurityConfig.jwtDecoder</code>). A bad or expired token is answered with <b>401</b> "Invalid or expired token" by <code>JsonSecurityHandler</code>.</li>
+    <li><b>Roles.</b> <code>SecurityConfig.jwtAuthenticationConverter</code> turns the <code>roles</code> claim into Spring authorities with the <code>ROLE_</code> prefix.</li>
+    <li><b>URL rules</b> (<code>SecurityConfig.securityFilterChain</code>). Public: <code>OPTIONS /**</code>, <code>POST /api/auth/login</code> and <code>/register</code>, <code>GET</code> on products and the five lookups, Swagger, <code>/error</code>. Everything else must be authenticated, otherwise <b>401</b> "Authentication required".</li>
+    <li><b>Method rules.</b> Each protected controller method has <code>@PreAuthorize</code> with an expression from <code>security/Authorities</code>. A wrong role is <b>403</b>.</li>
+    <li><b>Ownership rules in services.</b> Some checks need data: a customer may see only their own orders (<code>OrderService.assertCanView</code>), an admin can't demote or delete themselves (<code>UserService</code>).</li>
+  </ol>
+<pre><code><span class="c">// security/Authorities.java</span>
+ADMIN             = "hasRole('ADMIN')"
+ADMIN_OR_ADVANCED = "hasAnyRole('ADMIN','ADVANCED_USER')"
+STAFF             = "hasAnyRole('ADMIN','ADVANCED_USER','SIMPLE_USER')"
+CUSTOMER          = "hasRole('CUSTOMER')"</code></pre>
+
+  <h3>Permission matrix</h3>
+  <div class="tbl"><table>
+    <tr><th>Capability</th><th>ADMIN</th><th>ADVANCED</th><th>SIMPLE</th><th>CUSTOMER</th><th>Public</th></tr>
+    <tr><td>Browse and search products, lookups, real-time quantity</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+    <tr><td>Create and edit products, adjust stock</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Create and edit categories, brands, sizes, colors, genders</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Delete products and lookups</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Create, edit, delete discounts</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>View all discounts</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>View all orders, change order status</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>View clients</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Generate reports</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Manage users and roles</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Place orders, see and cancel own orders, edit own profile</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td><td class="no">–</td></tr>
+  </table></div>
+
+  <h3>401, 403 or 404?</h3>
+  <div class="tbl"><table>
+    <tr><th>Status</th><th>When</th><th>Who writes the JSON</th></tr>
+    <tr><td><code>401</code></td><td>No token on a protected URL, or a bad or expired token</td><td><code>JsonSecurityHandler</code> (security filters)</td></tr>
+    <tr><td><code>401</code></td><td>Wrong username or password at login</td><td><code>AuthService</code> throws, <code>GlobalExceptionHandler</code> writes it</td></tr>
+    <tr><td><code>403</code></td><td>Valid token, wrong role (<code>@PreAuthorize</code>). Also a disabled account trying to log in</td><td><code>GlobalExceptionHandler</code></td></tr>
+    <tr><td><code>404</code></td><td>A customer opening or cancelling someone else's order. Deliberately not 403, so customers can't discover which order ids exist</td><td><code>OrderService</code></td></tr>
+  </table></div>
+
+  <h3>Passwords</h3>
+  <p>Passwords are hashed with BCrypt (<code>SecurityConfig.passwordEncoder</code>) before they are saved. BCrypt adds a random salt, so two users with the same password get different hashes. Login compares with <code>passwordEncoder.matches</code>. No response DTO contains the password field.</p>
+
+  <div class="note"><b>The frontend also hides things by role, but that is only convenience.</b> Route guards and hidden buttons stop people from seeing pages they can't use. The real enforcement is the backend: calling the API directly with a simple user's token still gets 403.</div>
+</section>
+
+<!-- ============================================================ BACKEND LIFECYCLE -->
+<section id="backend">
+  <div class="eyebrow">Spring Boot</div>
+  <h2>Inside the backend</h2>
+  <p>Every request takes the same path. Knowing it once means you can explain any endpoint.</p>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+  R["HTTP request"] --> C["CORS filter"]
+  C --> J{"Bearer token in header?"}
+  J -->|"yes"| V["JwtDecoder checks signature, expiry, issuer"]
+  V -->|"bad"| E401["401 JSON"]
+  V -->|"good"| AU["roles claim becomes ROLE_ authorities"]
+  J -->|"no"| AN["anonymous"]
+  AU --> RU{"URL rule allows it?"}
+  AN --> RU
+  RU -->|"login needed"| E401
+  RU -->|"yes"| DS["DispatcherServlet finds the controller method"]
+  DS --> VA{"JSON body parses and passes @Valid?"}
+  VA -->|"no"| E400["400 JSON with fieldErrors"]
+  VA -->|"yes"| PA{"@PreAuthorize role check"}
+  PA -->|"no"| E403["403 JSON"]
+  PA -->|"yes"| SV["Service method in a transaction"]
+  SV --> RP["Spring Data repository"]
+  RP --> DB[("MySQL")]
+  SV -->|"throws ApiException"| GE["GlobalExceptionHandler: 400, 404, 409"]
+  SV --> OUT["Entity mapped to DTO record, Jackson writes JSON"]
+</pre>
+    <p class="cap">The body is parsed and validated before the method-level role check runs, so an invalid body from the wrong role gets 400, not 403.</p>
+  </div>
+
+  <h3>Details worth knowing</h3>
+  <ul>
+    <li><b>Validation.</b> Request bodies are Java records with Bean Validation annotations, for example <code>OrderItemRequest(@NotNull Long productId, @NotNull @Min(1) @Max(100) Integer quantity)</code>. A failure becomes <code>MethodArgumentNotValidException</code>, which <code>GlobalExceptionHandler</code> turns into a 400 with a <code>fieldErrors</code> map.</li>
+    <li><b>Transactions.</b> Every service is annotated <code>@Transactional(readOnly = true)</code> at class level, and each method that writes adds its own <code>@Transactional</code>. If anything throws, the whole transaction rolls back.</li>
+    <li><b>Dirty checking.</b> Updates don't call <code>save()</code>. The service changes a loaded entity, for example <code>order.setStatus(next)</code>, and Hibernate writes the <code>UPDATE</code> when the transaction commits.</li>
+    <li><b>Open session in view is off</b> (<code>spring.jpa.open-in-view=false</code>). The database connection is only used inside the service. That is why services return DTOs: lazy relations such as <code>order.getItems()</code> are read while the transaction is still open.</li>
+    <li><b>No N+1 for stock and discounts.</b> For a page of 12 products, <code>StockService.levelsOf</code> runs two grouped <code>SUM</code> queries and <code>DiscountService.activePercentages</code> runs one <code>IN</code> query, instead of three queries per product.</li>
+    <li><b>Status codes.</b> 200 by default, <code>201 Created</code> on register, product create, discount create, lookup create, user create and placing an order, <code>204 No Content</code> on deleting a lookup, discount or user. Deleting a product returns 200 with a message, because it may have been deactivated instead.</li>
+    <li><b>One error shape.</b> Every error, from the filter chain or a controller, has <code>timestamp</code>, <code>status</code>, <code>error</code>, <code>message</code>, <code>path</code> and, for validation, <code>fieldErrors</code>.</li>
+  </ul>
+
+  <h3>Configuration</h3>
+  <div class="tbl"><table>
+    <tr><th>Property (env var)</th><th>Default</th><th>Effect</th></tr>
+    <tr><td><code>spring.datasource.url</code> (<code>DB_URL</code>)</td><td><code>jdbc:mysql://localhost:3307/webstore…</code></td><td>Database location</td></tr>
+    <tr><td><code>spring.jpa.hibernate.ddl-auto</code></td><td><code>update</code></td><td>Hibernate creates missing tables and columns</td></tr>
+    <tr><td><code>app.jwt.secret</code> (<code>JWT_SECRET</code>)</td><td>development key</td><td>HS256 signing key; startup fails if shorter than 32 bytes</td></tr>
+    <tr><td><code>app.jwt.expiration-minutes</code></td><td><code>60</code></td><td>Token lifetime (<code>expiresIn: 3600</code>)</td></tr>
+    <tr><td><code>app.cors.allowed-origins</code> (<code>CORS_ORIGINS</code>)</td><td><code>http://localhost:4200</code></td><td>Browser origins allowed to call <code>/api/**</code> directly</td></tr>
+    <tr><td><code>app.seed.enabled</code> (<code>SEED_DATA</code>)</td><td><code>true</code></td><td>Load demo data when the database is empty</td></tr>
+  </table></div>
+</section>
+
+<!-- ============================================================ FRONTEND STRUCTURE -->
+<section id="frontend">
+  <div class="eyebrow">Angular</div>
+  <h2>Inside the frontend</h2>
+  <p>The app uses modern Angular: standalone components without NgModules, templates with <code>@if</code> and <code>@for</code>, and <strong>signals</strong> for state. A <code>signal()</code> holds a value, a <code>computed()</code> derives from other signals, and templates re-render when they change.</p>
+
+  <h3>The building blocks</h3>
+  <div class="tbl"><table>
+    <tr><th>File</th><th>What it does</th></tr>
+    <tr><td><code>main.ts</code></td><td><code>bootstrapApplication(App, appConfig)</code> starts the app</td></tr>
+    <tr><td><code>app.config.ts</code></td><td>Registers the router (with <code>withComponentInputBinding()</code>, so route params become component inputs) and <code>HttpClient</code> with <code>authInterceptor</code></td></tr>
+    <tr><td><code>app.routes.ts</code></td><td>All routes, each lazy loaded with <code>loadComponent</code>; guards on <code>/orders</code> and <code>/admin/*</code></td></tr>
+    <tr><td><code>app.ts</code></td><td>The header. Shows Cart, My orders, Admin, Log in, Register or Log out depending on the role signals</td></tr>
+    <tr><td><code>api.service.ts</code></td><td>One method per API call. <code>params()</code> drops empty values so unused filters are not sent. <code>errorMessage()</code> turns any HTTP error into readable text</td></tr>
+    <tr><td><code>auth.service.ts</code></td><td>Holds <code>{ token, expiresAt, user }</code> in a signal and in <code>localStorage["webstore.auth"]</code>. Exposes <code>isStaff</code>, <code>isCustomer</code>, <code>isAdmin</code>, <code>canManageOrders</code></td></tr>
+    <tr><td><code>auth.interceptor.ts</code></td><td>Adds <code>Authorization: Bearer …</code> to every request. On a 401 while logged in, logs out and goes to <code>/login</code></td></tr>
+    <tr><td><code>role.guard.ts</code></td><td><code>roleGuard(roles)</code> lets the route through only for those roles, otherwise redirects to <code>/login</code></td></tr>
+    <tr><td><code>cart.service.ts</code></td><td>The cart, as a signal mirrored to <code>localStorage["webstore.cart"]</code></td></tr>
+    <tr><td><code>models.ts</code></td><td>TypeScript interfaces matching the backend DTOs</td></tr>
+  </table></div>
+
+  <h3>Routes</h3>
+  <div class="tbl"><table>
+    <tr><th>Path</th><th>Component</th><th>Guard</th><th>API calls</th></tr>
+    <tr><td><code>/</code></td><td><code>ProductsPage</code></td><td>public</td><td>5 lookup lists, <code>GET /api/products/search</code></td></tr>
+    <tr><td><code>/products/:id</code></td><td><code>ProductDetailPage</code></td><td>public</td><td>product, its discounts, its quantity</td></tr>
+    <tr><td><code>/cart</code></td><td><code>CartPage</code></td><td>public, checkout needs CUSTOMER</td><td><code>POST /api/orders</code></td></tr>
+    <tr><td><code>/login</code>, <code>/register</code></td><td><code>LoginPage</code>, <code>RegisterPage</code></td><td>public</td><td><code>POST /api/auth/login</code>, <code>/register</code></td></tr>
+    <tr><td><code>/orders</code></td><td><code>MyOrdersPage</code></td><td>CUSTOMER</td><td><code>GET /api/orders/my</code>, <code>POST …/cancel</code></td></tr>
+    <tr><td><code>/admin</code></td><td><code>AdminLayout</code> (tabs)</td><td>staff</td><td>redirects to <code>/admin/products</code></td></tr>
+    <tr><td><code>/admin/products</code></td><td><code>AdminProducts</code></td><td>staff</td><td>lookups, product list, create, update, stock, discount, delete</td></tr>
+    <tr><td><code>/admin/catalog</code></td><td><code>AdminCatalog</code></td><td>staff</td><td>list, create, delete lookups</td></tr>
+    <tr><td><code>/admin/orders</code></td><td><code>AdminOrders</code></td><td>ADMIN, ADVANCED</td><td><code>GET /api/orders</code>, <code>PATCH …/status</code></td></tr>
+    <tr><td><code>/admin/reports</code></td><td><code>AdminReports</code></td><td>ADMIN, ADVANCED</td><td>summary, earnings, top products</td></tr>
+    <tr><td><code>/admin/users</code></td><td><code>AdminUsers</code></td><td>ADMIN</td><td>users, roles, create, update, delete</td></tr>
+    <tr><td><code>**</code></td><td colspan="3">redirects to <code>/</code></td></tr>
+  </table></div>
+
+  <h3>What the UI shows per role</h3>
+  <div class="tbl"><table>
+    <tr><th>Element</th><th>Guest</th><th>CUSTOMER</th><th>SIMPLE</th><th>ADVANCED</th><th>ADMIN</th></tr>
+    <tr><td>Cart link, Add to cart buttons</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Place order button</td><td class="no">login link</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>My orders</td><td class="no">–</td><td class="yes">✓</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+    <tr><td>Admin: Products and Catalog tabs</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+    <tr><td>Delete buttons (products, lookups)</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+    <tr><td>Orders and Reports tabs</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+    <tr><td>Discount column, Users tab</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td></tr>
+  </table></div>
+</section>
+
+<!-- ============================================================ FLOWS -->
+<section id="flows">
+  <div class="eyebrow">The main part</div>
+  <h2>Every flow, click to row</h2>
+  <p>Each flow lists what happens in order. The lane on the left says where the step runs.</p>
+  <div class="legend">
+    <span><span class="lane fe">UI</span> Angular in the browser</span>
+    <span><span class="lane http">HTTP</span> the request or response on the wire</span>
+    <span><span class="lane be">API</span> Spring Boot</span>
+    <span><span class="lane db">DB</span> SQL in MySQL</span>
+  </div>
+  <p class="small muted">SQL is shown as the equivalent plain SQL with example values. Hibernate sends the same statements with <code>?</code> parameters and its own aliases.</p>
+
+  <!-- ---------------- App start -->
+  <article class="flow" id="flow-start">
+    <h3>App start and session restore</h3>
+    <div class="meta"><span class="chip pub">anyone</span><span class="path">main.ts → app.config.ts → AuthService / CartService → app.ts</span></div>
+    <ol class="trace">
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>The browser loads <code>index.html</code>, which contains <code>&lt;app-root&gt;</code>. <code>main.ts</code> calls <code>bootstrapApplication(App, appConfig)</code>.</p></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p><code>AuthService</code> reads <code>localStorage["webstore.auth"]</code>. If it holds a token whose <code>expiresAt</code> is still in the future, the user is restored as logged in. An expired entry is ignored. <code>CartService</code> reads <code>localStorage["webstore.cart"]</code>.</p></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>The header in <code>app.ts</code> renders from computed signals: <code>Cart (n)</code> unless staff, <code>My orders</code> for customers, <code>Admin</code> for staff, and the username with role and a Log out button.</p></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>The router lazy-loads the page for the current URL. For <code>/</code> that is <code>ProductsPage</code>, which starts the <a href="#flow-search">search flow</a>.</p></div></li>
+    </ol>
+    <div class="effect"><h4>Database</h4><ul><li><span class="op none">NONE</span> Nothing is called on startup. The stored user is trusted for display only. The backend still checks the token on every real request.</li></ul></div>
+  </article>
+
+  <!-- ---------------- Register -->
+  <article class="flow" id="flow-register">
+    <h3>Register a customer</h3>
+    <div class="meta"><span class="chip pub">public</span><span class="m post">POST</span><code>/api/auth/register</code><span class="path">register.ts → AuthController.register → AuthService.register</span></div>
+    <ol class="trace">
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>The user fills ten fields on <code>/register</code> (bound with <code>ngModel</code>) and clicks Register. <code>RegisterPage.submit()</code> calls <code>api.register(form)</code>.</p></div></li>
+      <li class="http"><span class="lane">HTTP</span><div class="step">
+<pre><code>POST /api/auth/register
+Content-Type: application/json
+
+{ "username": "lena", "email": "lena@example.com", "password": "lena123",
+  "firstName": "Lena", "lastName": "Hoxha", "phone": "+383 44 555 666",
+  "address": "Rruga B 12", "city": "Prishtina", "postalCode": "10000", "country": "Kosovo" }</code></pre></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p>The URL is public. <code>@Valid RegisterRequest</code> checks: username 3–50 characters, a valid email, password 6–100 characters, first and last name present. Failing that, 400 with <code>fieldErrors</code>.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><code>AuthService.register</code> (one transaction) trims the username, lowercases the email, and rejects duplicates with 409 "Username 'lena' is already taken" or "Email … is already registered". It hashes the password with BCrypt, gives the user the CUSTOMER role, saves the user, then creates and saves a <code>Client</code> with the name and address fields.</p></div></li>
+      <li class="db"><span class="lane">DB</span><div class="step">
+<pre><code>SELECT … FROM users WHERE username = 'lena';           <span class="c">-- existsByUsername</span>
+SELECT … FROM users WHERE email = 'lena@example.com';   <span class="c">-- existsByEmail</span>
+SELECT * FROM roles WHERE name = 'CUSTOMER';
+INSERT INTO users (username, email, password, role_id, enabled, created_at)
+  VALUES ('lena', 'lena@example.com', '$2a$10$…', 4, 1, NOW(6));
+INSERT INTO clients (user_id, first_name, last_name, email, phone, address, city, postal_code, country, created_at)
+  VALUES (6, 'Lena', 'Hoxha', 'lena@example.com', '+383 44 555 666', 'Rruga B 12', 'Prishtina', '10000', 'Kosovo', NOW(6));</code></pre></div></li>
+      <li class="http"><span class="lane">HTTP</span><div class="step"><p><code>201 Created</code> with the same body as login: <code>{ token, tokenType: "Bearer", expiresIn: 3600, user }</code>. The new customer is logged in straight away.</p></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p><code>auth.handleLogin(response)</code> stores the token and user, then the app navigates to <code>/</code>. The header now shows Cart, My orders and "lena (CUSTOMER)".</p></div></li>
+    </ol>
+    <div class="effect"><h4>Database after this flow</h4><ul>
+      <li><span class="op ins">INSERT</span> one row in <code>users</code> (role CUSTOMER, BCrypt hash)</li>
+      <li><span class="op ins">INSERT</span> one row in <code>clients</code> linked by <code>user_id</code></li>
+    </ul></div>
+  </article>
+
+  <!-- ---------------- Login -->
+  <article class="flow" id="flow-login">
+    <h3>Log in, token expiry and log out</h3>
+    <div class="meta"><span class="chip pub">public</span><span class="m post">POST</span><code>/api/auth/login</code><span class="path">login.ts → AuthController.login → AuthService.login → JwtService</span></div>
+    <div class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant A as Angular LoginPage
+  participant S as Spring Boot
+  participant D as MySQL
+  U->>A: types username and password, clicks Log in
+  A->>S: POST /api/auth/login with username and password
+  S->>D: SELECT user JOIN role WHERE username = 'john'
+  D-->>S: user row with BCrypt hash and role
+  S->>S: BCrypt matches? account enabled?
+  S->>S: JwtService signs HS256 token, valid 60 min
+  S-->>A: 200 token, expiresIn 3600, user
+  A->>A: AuthService saves it in localStorage
+  A->>U: staff go to /admin, everyone else to /
+</pre>
+    </div>
+    <ol class="trace">
+      <li class="be"><span class="lane">API</span><div class="step"><p><code>AuthService.login</code> looks up the username and checks the password with <code>passwordEncoder.matches</code>. An unknown user and a wrong password give the same 401 "Invalid username or password", so attackers can't find out which usernames exist. A disabled account gets 403 "This account has been disabled".</p></div></li>
+      <li class="db"><span class="lane">DB</span><div class="step">
+<pre><code>SELECT u.*, r.* FROM users u JOIN roles r ON r.id = u.role_id WHERE u.username = 'john';
+<span class="c">-- the role is mapped EAGER, so it comes in the same query. Nothing is written.</span></code></pre></div></li>
+      <li class="http"><span class="lane">HTTP</span><div class="step">
+<pre><code>{ "token": "eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOi…", "tokenType": "Bearer", "expiresIn": 3600,
+  "user": { "id": 4, "username": "john", "email": "john.doe@example.com",
+            "role": "CUSTOMER", "enabled": true, "createdAt": "…" } }</code></pre></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p><code>handleLogin</code> stores <code>{ token, expiresAt: now + 3600 s, user }</code>. From now on, <code>authInterceptor</code> adds <code>Authorization: Bearer eyJ…</code> to every request.</p></div></li>
+    </ol>
+    <h4>When the token expires</h4>
+    <p>Two safety nets. <code>AuthService.token()</code> compares <code>expiresAt</code> with the clock before every request and logs out if it has passed. If the server still answers 401 (for example after a backend restart with a different secret), the interceptor logs out and navigates to <code>/login</code>.</p>
+    <h4>Log out</h4>
+    <p>Log out is purely in the browser: <code>auth.logout()</code> removes <code>webstore.auth</code> from <code>localStorage</code>, sets the signal to null and navigates to <code>/</code>. There is no server call, because the server keeps no session. The cart stays.</p>
+    <div class="effect"><h4>Database</h4><ul><li><span class="op read">READ</span> one <code>SELECT</code> on <code>users</code> + <code>roles</code>. Login and logout write nothing.</li></ul></div>
+  </article>
+
+  <!-- ---------------- Search -->
+  <article class="flow" id="flow-search">
+    <h3>Shop page and advanced search</h3>
+    <div class="meta"><span class="chip pub">public</span><span class="m get">GET</span><code>/api/products/search</code><span class="path">products.ts → ProductController.search → ProductService.search → ProductSpecifications</span></div>
+    <div class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor U as Shopper
+  participant A as Angular ProductsPage
+  participant C as ProductController
+  participant S as ProductService
+  participant D as MySQL
+  U->>A: picks Women, Tommy Hilfiger, M, Red, 20 to 100, clicks Apply
+  A->>C: GET /api/products/search?gender=women&amp;brand=tommy_hilfiger&amp;size=m&amp;color=red&amp;price_min=20&amp;price_max=100
+  C->>C: query params become ProductSearchCriteria
+  C->>S: search(criteria, page 0, size 12, sort id asc)
+  S->>S: validate price range, paging, sort field
+  S->>D: SELECT products with joins and WHERE built from the filters
+  S->>D: two grouped SUM queries for sold and reserved
+  S->>D: one query for discounts active today
+  S-->>A: 200 page with content, totalElements, totalPages
+  A->>U: product cards with final price and stock badge
+</pre>
+    </div>
+    <ol class="trace">
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>On load, <code>ngOnInit</code> fetches the five lookup lists (<code>GET /api/genders</code>, <code>/categories</code>, <code>/brands</code>, <code>/sizes</code>, <code>/colors</code>) to fill the dropdowns. Each option's value is the slug, for example <code>tommy_hilfiger</code>. Then it calls <code>search(0)</code>.</p></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p><code>search(page)</code> splits the sort choice (<code>"price:desc"</code> → <code>sort_by=price</code>, <code>direction=desc</code>), adds <code>page</code> and <code>page_size=12</code>, and <code>ApiService.params()</code> drops every empty filter so only chosen ones are sent.</p></div></li>
+      <li class="http"><span class="lane">HTTP</span><div class="step">
+<pre><code>GET /api/products/search?gender=women&amp;brand=tommy_hilfiger&amp;size=m&amp;color=red
+    &amp;price_min=20&amp;price_max=100&amp;sort_by=id&amp;direction=asc&amp;page=0&amp;page_size=12</code></pre>
+      <p class="small muted">No token needed: GET on <code>/api/products/**</code> is public. If one is sent anyway, it is still decoded, which lets staff see inactive products.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><code>ProductController.search</code> binds the query params into a <code>ProductSearchCriteria</code> record. <code>availability</code> accepts <code>in_stock</code>, <code>out_of_stock</code> (also <code>true</code>/<code>false</code>, or the shorter <code>in_stock=true</code>).</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><code>ProductService.search</code> validates: <code>price_min ≤ price_max</code>, <code>page ≥ 0</code>, <code>page_size</code> 1–100, <code>sort_by</code> one of <code>id, name, price, created_at</code>. Any violation is a 400 with a clear message. It always adds <code>id</code> as a second sort key so paging is stable. Inactive products are included only if <code>include_inactive=true</code> <em>and</em> the caller is staff.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><code>ProductSpecifications.matching</code> builds the WHERE clause with the JPA Criteria API. Each filter adds one condition, and all conditions are joined with AND:</p>
+      <ul>
+        <li><code>q</code>: <code>LIKE</code> on name, description or SKU, lowercased.</li>
+        <li>gender, category, brand, size, color: a join to the lookup table and <code>slug IN (…)</code>. A number is matched against the id. Comma-separated values mean "any of", so <code>size=M,L</code> is <code>slug IN ('m','l')</code>.</li>
+        <li><code>price_min</code>, <code>price_max</code>: compared with the list price, not the discounted one.</li>
+        <li><code>availability</code>: a correlated subquery that subtracts units in non-cancelled orders from <code>initial_quantity</code>.</li>
+      </ul></div></li>
+      <li class="db"><span class="lane">DB</span><div class="step">
+<pre><code>SELECT p.* FROM products p
+JOIN genders g ON g.id = p.gender_id
+JOIN brands  b ON b.id = p.brand_id
+JOIN sizes   s ON s.id = p.size_id
+JOIN colors  c ON c.id = p.color_id
+WHERE p.active = 1
+  AND g.slug IN ('women') AND b.slug IN ('tommy_hilfiger')
+  AND s.slug IN ('m')     AND c.slug IN ('red')
+  AND p.price &gt;= 20 AND p.price &lt;= 100
+ORDER BY p.id ASC
+LIMIT 12 OFFSET 0;
+<span class="c">-- plus SELECT COUNT(*) with the same WHERE when Spring Data needs totalElements</span>
+
+<span class="c">-- only when availability=out_of_stock (or in_stock with  &gt; 0):</span>
+  AND p.initial_quantity - (SELECT COALESCE(SUM(oi.quantity), 0)
+                            FROM order_items oi JOIN orders o ON o.id = oi.order_id
+                            WHERE oi.product_id = p.id
+                              AND o.status IN ('PENDING','CONFIRMED','SHIPPED','DELIVERED')) &lt;= 0</code></pre></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><code>toResponses</code> adds live numbers for the whole page at once: <code>StockService.levelsOf</code> and <code>DiscountService.activePercentages</code>. When the lookups are read for the response (<code>LookupRef</code> with id, name, slug), Hibernate loads each distinct gender, brand and so on once per request.</p>
+<pre><code><span class="c">-- StockService: two grouped queries for all products on the page</span>
+SELECT oi.product_id, SUM(oi.quantity) FROM order_items oi JOIN orders o ON o.id = oi.order_id
+WHERE oi.product_id IN (7) AND o.status IN ('CONFIRMED','SHIPPED','DELIVERED') GROUP BY oi.product_id;
+<span class="c">-- … same with o.status IN ('PENDING')</span>
+
+<span class="c">-- DiscountService: one query, then the highest percentage per product wins</span>
+SELECT * FROM discounts WHERE product_id IN (7) AND active = 1
+  AND start_date &lt;= :today AND (end_date IS NULL OR end_date &gt;= :today);</code></pre>
+      <p><code>finalPrice = Prices.applyDiscount(price, discount)</code>, which computes <code>price × (100 − %) / 100</code> rounded half-up to cents.</p></div></li>
+      <li class="http"><span class="lane">HTTP</span><div class="step">
+<pre><code>{ "content": [ { "id": 7, "sku": "TH-SHT-W-RED-M", "name": "Tommy Hilfiger Signature Polo Shirt",
+                 "price": 69.00, "discountPercentage": 0, "finalPrice": 69.00,
+                 "gender": {"id": 2, "name": "Women", "slug": "women"}, "brand": {…}, "size": {…}, …,
+                 "initialQuantity": 30, "soldQuantity": 1, "currentQuantity": 29,
+                 "availableQuantity": 29, "inStock": true, "active": true } ],
+  "page": 0, "pageSize": 12, "totalElements": 1, "totalPages": 1 }</code></pre></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>The page signal is set and the grid re-renders: "1 products found", one card per product. A discounted product shows the list price struck through, the final price and a "-25%" badge. The stock badge says "29 in stock" or "Out of stock". Add to cart is disabled when out of stock and hidden for staff. Previous and Next buttons call <code>search(page ± 1)</code>.</p></div></li>
+    </ol>
+    <div class="effect"><h4>Database</h4><ul><li><span class="op read">READ</span> products, lookups, order_items + orders (sums), discounts. Search writes nothing.</li></ul></div>
+    <div class="note"><b>Searches to show</b> (fresh database):
+      <ul>
+        <li>Women + Tommy Hilfiger + M + Red + €20–100 → 1 result, the Signature Polo Shirt. This is the assignment's own example.</li>
+        <li>Men + Jackets + €50–200 → 2 results, Adidas Tiro Track Jacket and the Tommy Hilfiger Puffer. The puffer matches at its list price €189 even though it sells for €141.75.</li>
+        <li>Availability: Out of stock → the Adidas Kids 3-Stripes T-Shirt.</li>
+        <li>Search box "jeans" → both Levi's jeans. Sort Price: high to low → the puffer first.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- ---------------- Product detail -->
+  <article class="flow" id="flow-detail">
+    <h3>Product page and real-time quantity</h3>
+    <div class="meta"><span class="chip pub">public</span><span class="m get">GET</span><code>/api/products/{id}</code><span class="m get">GET</span><code>/api/products/{id}/discounts</code><span class="m get">GET</span><code>/api/products/{id}/quantity</code></div>
+    <ol class="trace">
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>Clicking a product name goes to <code>/products/16</code>. Because of <code>withComponentInputBinding()</code>, the <code>:id</code> route param arrives as the component input <code>id</code>. <code>ngOnInit</code> fires three requests in parallel.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><b>Product:</b> <code>ProductService.get</code> loads it (404 if missing). An inactive product is a 404 for anyone who isn't staff. The response is the same <code>ProductResponse</code> as in search.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><b>Discounts:</b> <code>DiscountService.forProduct</code> returns the product's whole discount history, newest start date first. Each entry carries <code>currentlyActive</code> (enabled and today is inside the date range) and the <code>discountedPrice</code>.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><b>Quantity:</b> <code>ProductService.quantity</code> → <code>StockService.levelOf</code>. The response uses snake_case names because of <code>@JsonProperty</code> on <code>QuantityResponse</code>, matching the assignment text.</p>
+<pre><code>{ "product_id": 16, "name": "Nike Windrunner Women's Jacket",
+  "initial_quantity": 3, "sold_quantity": 1, "current_quantity": 2,
+  "reserved_quantity": 1, "available_quantity": 1, "in_stock": true }</code></pre></div></li>
+      <li class="db"><span class="lane">DB</span><div class="step">
+<pre><code>SELECT * FROM products WHERE id = 16;
+SELECT * FROM discounts WHERE product_id = 16 ORDER BY start_date DESC;
+SELECT oi.product_id, SUM(oi.quantity) … WHERE oi.product_id IN (16) AND o.status IN (…SOLD…) GROUP BY …;
+SELECT oi.product_id, SUM(oi.quantity) … WHERE oi.product_id IN (16) AND o.status IN ('PENDING') GROUP BY …;</code></pre></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>The page shows a details table, the "Real-time stock" table (Initial, Sold, Current, Reserved, Available), the discounts table with Active or Inactive, and for non-staff a quantity box with Add to cart. "Refresh stock" calls <code>/quantity</code> again, so you can show the numbers change after another user orders.</p></div></li>
+    </ol>
+    <div class="effect"><h4>Database</h4><ul><li><span class="op read">READ</span> only.</li></ul></div>
+  </article>
+
+  <!-- ---------------- Cart -->
+  <article class="flow" id="flow-cart">
+    <h3>Cart</h3>
+    <div class="meta"><span class="chip pub">guest or customer</span><span class="chip">no API call</span><span class="path">products.ts / product-detail.ts → CartService → cart.ts</span></div>
+    <ol class="trace">
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>Add to cart calls <code>CartService.add(product, quantity)</code>. It stores <code>{ productId, name, unitPrice: finalPrice, quantity, maxQuantity: availableQuantity }</code>. Adding the same product again raises the quantity, capped at the available stock seen at that moment.</p></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>Every change writes the whole cart to <code>localStorage["webstore.cart"]</code> and updates the <code>items</code> signal. <code>count</code> and <code>total</code> are computed signals, so the header "Cart (3)" and the total update by themselves.</p></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>On <code>/cart</code> the quantity input is clamped between 1 and <code>maxQuantity</code>. Remove deletes a line.</p></div></li>
+    </ol>
+    <div class="effect"><h4>Database</h4><ul><li><span class="op none">NONE</span> The cart is browser-only. Nothing is reserved until the order is placed. The price in the cart is a snapshot for display; the server recalculates every price at checkout.</li></ul></div>
+  </article>
+
+  <!-- ---------------- Checkout -->
+  <article class="flow" id="flow-checkout">
+    <h3>Checkout: placing an order</h3>
+    <div class="meta"><span class="chip role">CUSTOMER</span><span class="m post">POST</span><code>/api/orders</code><span class="path">cart.ts → OrderController.place → OrderService.place</span></div>
+    <p>This is the most important flow to explain. It checks stock, applies discounts, prevents overselling and writes the order in one transaction.</p>
+    <div class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor C as Customer
+  participant A as Angular CartPage
+  participant F as Security and validation
+  participant O as OrderService
+  participant D as MySQL
+  C->>A: clicks Place order
+  A->>F: POST /api/orders with Bearer token
+  F->>F: JWT valid, ROLE_CUSTOMER, body valid
+  F->>O: place(request)
+  O->>D: SELECT client WHERE user_id = uid from token
+  O->>D: SELECT products WHERE id IN (...) FOR UPDATE
+  Note over O,D: product rows stay locked until COMMIT
+  O->>D: SUM sold and SUM reserved per product
+  O->>D: discounts active today
+  O->>O: check available, freeze discounted price, add up total
+  O->>D: INSERT orders as PENDING, INSERT order_items
+  D-->>O: COMMIT releases the locks
+  O-->>A: 201 order with items
+  A->>C: clears cart, opens /orders?placed=19
+</pre>
+    </div>
+    <ol class="trace">
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>On <code>/cart</code>, only a logged-in customer sees the shipping address box and Place order; anyone else sees "Log in or register as a customer". <code>checkout()</code> disables the button (<code>placing</code> signal) and sends only product ids and quantities. Prices are never sent.</p></div></li>
+      <li class="http"><span class="lane">HTTP</span><div class="step">
+<pre><code>POST /api/orders
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9…
+Content-Type: application/json
+
+{ "items": [ { "productId": 8, "quantity": 1 }, { "productId": 3, "quantity": 2 } ],
+  "shippingAddress": "" }</code></pre></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p>The token must be valid, <code>@PreAuthorize(hasRole('CUSTOMER'))</code> must pass, and <code>@Valid OrderRequest</code> requires 1–50 lines, each with a product id and a quantity from 1 to 100.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><code>OrderService.place</code>, in one <code>@Transactional</code> method:</p>
+      <ol>
+        <li>Finds the client from the <code>uid</code> claim (<code>CurrentUser.id()</code>). No client row → 400.</li>
+        <li>Merges repeated lines for the same product into one quantity.</li>
+        <li><b>Locks</b> the product rows with <code>findAllByIdForUpdate</code> (<code>@Lock(PESSIMISTIC_WRITE)</code>, ordered by id). A missing id → 404.</li>
+        <li>Calculates stock and today's discounts for those products.</li>
+        <li>For each product: inactive → 400 "is no longer available". Quantity above available → <b>409</b> "Insufficient stock for 'Nike Windrunner Women's Jacket': requested 2, available 1".</li>
+        <li>Freezes the price: <code>unitPrice = applyDiscount(price, discount)</code>, <code>lineTotal = unitPrice × quantity</code>, and copies the discount percentage.</li>
+        <li>Shipping address: the one typed, or the client's address joined as "address, postal code, city, country" when left empty.</li>
+        <li>Saves the order with status PENDING. The items are saved with it through <code>cascade = ALL</code>.</li>
+      </ol></div></li>
+      <li class="db"><span class="lane">DB</span><div class="step">
+<pre><code>SELECT * FROM clients WHERE user_id = 4;                              <span class="c">-- john → client 1</span>
+SELECT * FROM products WHERE id IN (3, 8) ORDER BY id FOR UPDATE;      <span class="c">-- lock</span>
+SELECT oi.product_id, SUM(oi.quantity) … status IN ('CONFIRMED','SHIPPED','DELIVERED') …;
+SELECT oi.product_id, SUM(oi.quantity) … status IN ('PENDING') …;
+SELECT * FROM discounts WHERE product_id IN (3, 8) AND active = 1 AND start_date &lt;= :today
+  AND (end_date IS NULL OR end_date &gt;= :today);                       <span class="c">-- 25% on #8, none on #3</span>
+
+INSERT INTO orders (client_id, status, total_amount, shipping_address, created_at, updated_at)
+  VALUES (1, 'PENDING', 291.73, 'Rruga Agim Ramadani 15, 10000, Prishtina, Kosovo', NOW(6), NOW(6));
+INSERT INTO order_items (order_id, product_id, quantity, unit_price, discount_percentage, line_total)
+  VALUES (19, 8, 1, 141.75, 25.00, 141.75);
+INSERT INTO order_items (order_id, product_id, quantity, unit_price, discount_percentage, line_total)
+  VALUES (19, 3, 2,  74.99,  0.00, 149.98);
+COMMIT;                                                                 <span class="c">-- locks released</span></code></pre></div></li>
+      <li class="http"><span class="lane">HTTP</span><div class="step">
+<pre><code>201 Created
+{ "id": 19, "clientId": 1, "clientName": "John Doe", "status": "PENDING",
+  "totalAmount": 291.73, "itemCount": 3,
+  "shippingAddress": "Rruga Agim Ramadani 15, 10000, Prishtina, Kosovo",
+  "createdAt": "…", "updatedAt": "…",
+  "items": [ { "id": 33, "productId": 8, "productName": "Tommy Hilfiger Padded Puffer Jacket",
+               "sku": "TH-JKT-M-NVY-XL", "quantity": 1, "unitPrice": 141.75,
+               "discountPercentage": 25.00, "lineTotal": 141.75 },
+             { "id": 34, "productId": 3, … "quantity": 2, "unitPrice": 74.99, "lineTotal": 149.98 } ] }</code></pre></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p><code>cart.clear()</code> empties the cart and <code>localStorage</code>, then the router opens <code>/orders?placed=19</code>. <code>MyOrdersPage</code> receives <code>placed</code> as an input and shows "Order #19 was placed successfully." On error the message appears in red and the button is enabled again.</p></div></li>
+    </ol>
+    <div class="effect"><h4>Database after this flow</h4><ul>
+      <li><span class="op ins">INSERT</span> one row in <code>orders</code> with status PENDING and the total</li>
+      <li><span class="op ins">INSERT</span> one row per product in <code>order_items</code> with the frozen price</li>
+      <li><span class="op none">NO UPDATE</span> on <code>products</code>. Reserved goes up and available goes down only because a new PENDING row now exists.</li>
+    </ul></div>
+
+    <h4>How two customers can't buy the last item</h4>
+    <p>Windrunner has 1 available. John and Emma press Place order at the same moment. John's transaction runs <code>SELECT … FOR UPDATE</code> first and holds the lock on product 16. Emma's transaction reaches the same <code>SELECT … FOR UPDATE</code> and waits. John's order is inserted and committed, and the lock is released. Emma's transaction now continues, sums the PENDING rows again, sees John's new order, finds 0 available and returns 409. Without the lock, both could have read "1 available" and both orders would have been accepted. Locking rows in id order means two orders with the same products always lock in the same order and can't deadlock each other.</p>
+
+    <h4>Ways checkout can fail</h4>
+    <div class="tbl"><table>
+      <tr><th>Status</th><th>Cause</th><th>Message</th></tr>
+      <tr><td>400</td><td>empty cart, quantity 0 or over 100</td><td>Validation failed, with <code>fieldErrors</code></td></tr>
+      <tr><td>400</td><td>product deactivated after it was added to the cart</td><td>Product '…' is no longer available</td></tr>
+      <tr><td>401</td><td>token expired</td><td>Invalid or expired token. The interceptor logs out and opens <code>/login</code></td></tr>
+      <tr><td>403</td><td>a staff token</td><td>You do not have permission… (the UI never offers checkout to staff)</td></tr>
+      <tr><td>404</td><td>product id that doesn't exist</td><td>Product 99 not found</td></tr>
+      <tr><td>409</td><td>not enough stock</td><td>Insufficient stock for '…': requested 2, available 1</td></tr>
+    </table></div>
+  </article>
+
+  <!-- ---------------- My orders -->
+  <article class="flow" id="flow-my-orders">
+    <h3>My orders and cancelling</h3>
+    <div class="meta"><span class="chip role">CUSTOMER</span><span class="m get">GET</span><code>/api/orders/my</code><span class="m post">POST</span><code>/api/orders/{id}/cancel</code><span class="path">my-orders.ts → OrderService.myOrders / cancelOwn</span></div>
+    <ol class="trace">
+      <li class="fe"><span class="lane">UI</span><div class="step"><p><code>roleGuard(['CUSTOMER'])</code> protects <code>/orders</code>. <code>ngOnInit</code> calls <code>api.myOrders()</code>.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><code>myOrders</code> finds the client from the token's <code>uid</code> and returns its orders, newest first, each with its items. A customer can't ask for someone else's list, because the client id never comes from the request.</p></div></li>
+      <li class="db"><span class="lane">DB</span><div class="step">
+<pre><code>SELECT * FROM clients WHERE user_id = 4;
+SELECT * FROM orders WHERE client_id = 1 ORDER BY created_at DESC;
+SELECT * FROM order_items WHERE order_id = ?;   <span class="c">-- per order, loaded while building the response</span></code></pre></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>Each order is a card with status badge, date, total, item table (quantity, unit price, discount %, line total) and shipping address. PENDING orders get a Cancel button.</p></div></li>
+      <li class="http"><span class="lane">HTTP</span><div class="step"><p><code>POST /api/orders/17/cancel</code> with an empty body.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><code>cancelOwn</code>: the order must belong to the current client, otherwise 404 (not 403, so order ids can't be probed). It must be PENDING, otherwise 400 "Only pending orders can be cancelled by the customer". Then the status changes to CANCELLED.</p></div></li>
+      <li class="db"><span class="lane">DB</span><div class="step">
+<pre><code>UPDATE orders SET status = 'CANCELLED', updated_at = NOW(6) WHERE id = 17;</code></pre></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>On success the list is loaded again and the badge shows CANCELLED.</p></div></li>
+    </ol>
+    <div class="effect"><h4>Database after cancelling</h4><ul>
+      <li><span class="op upd">UPDATE</span> one row in <code>orders</code> (status, updated_at). <code>order_items</code> stay as they are.</li>
+      <li><span class="op none">EFFECT</span> the reserved units are free again, because cancelled orders are not counted.</li>
+    </ul></div>
+  </article>
+
+  <!-- ---------------- Status -->
+  <article class="flow" id="flow-status">
+    <h3>Order management and status workflow</h3>
+    <div class="meta"><span class="chip role">ADMIN</span><span class="chip role">ADVANCED_USER</span><span class="m get">GET</span><code>/api/orders</code><span class="m patch">PATCH</span><code>/api/orders/{id}/status</code><span class="path">admin-orders.ts → OrderService.list / updateStatus</span></div>
+    <ol class="trace">
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>Admin → Orders (route guarded for ADMIN and ADVANCED_USER). <code>load(0)</code> calls <code>GET /api/orders?page=0&amp;page_size=20</code>. Picking a status in the dropdown adds <code>status=PENDING</code>.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><code>OrderService.list</code> builds a Specification from the optional filters <code>status</code>, <code>client_id</code>, <code>from</code>, <code>to</code> and returns a page sorted by <code>created_at</code> then <code>id</code>, newest first.</p></div></li>
+      <li class="db"><span class="lane">DB</span><div class="step">
+<pre><code>SELECT * FROM orders WHERE status = 'PENDING' ORDER BY created_at DESC, id DESC LIMIT 20 OFFSET 0;</code></pre></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>Each row shows buttons only for the allowed next statuses. The <code>NEXT</code> map in <code>admin-orders.ts</code> mirrors <code>OrderStatus.canTransitionTo</code>: PENDING → CONFIRMED or CANCELLED, CONFIRMED → SHIPPED or CANCELLED, SHIPPED → DELIVERED.</p></div></li>
+      <li class="http"><span class="lane">HTTP</span><div class="step">
+<pre><code>PATCH /api/orders/19/status
+{ "status": "CONFIRMED" }</code></pre></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p>The body is parsed into the <code>OrderStatus</code> enum (an unknown value is 400). <code>updateStatus</code> → <code>transition</code>: same status → 400 "Order is already CONFIRMED"; a jump the workflow doesn't allow → 400 "Cannot change order status from SHIPPED to CANCELLED". The UI never offers those, but the API enforces them anyway.</p></div></li>
+      <li class="db"><span class="lane">DB</span><div class="step">
+<pre><code>SELECT * FROM orders WHERE id = 19;
+UPDATE orders SET status = 'CONFIRMED', updated_at = NOW(6), … WHERE id = 19;   <span class="c">-- dirty checking at commit</span></code></pre></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>The current page reloads and the row shows the new status with new buttons.</p></div></li>
+    </ol>
+    <div class="effect"><h4>Database after a status change</h4><ul>
+      <li><span class="op upd">UPDATE</span> <code>orders.status</code> and <code>orders.updated_at</code></li>
+      <li><span class="op none">EFFECT</span> stock and revenue follow the table in <a href="#stock">Stock and order status</a>. Confirming moves units from reserved to sold and adds the order to revenue.</li>
+    </ul></div>
+  </article>
+
+  <!-- ---------------- Product create/edit -->
+  <article class="flow" id="flow-product">
+    <h3>Create and edit a product</h3>
+    <div class="meta"><span class="chip role">staff</span><span class="m post">POST</span><code>/api/products</code><span class="m put">PUT</span><code>/api/products/{id}</code><span class="path">admin-products.ts → ProductController → ProductService.create / update</span></div>
+    <ol class="trace">
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>Admin → Products loads the five lookup lists for the dropdowns and the full product list with <code>searchProducts({ include_inactive: true, page_size: 100 })</code>, so staff also see deactivated products (greyed out, "inactive" badge). The form has SKU, name, price, initial quantity, the five lookups (by id), active and description. Edit fills the form from a row; Save sends POST for a new product or PUT for an existing one.</p></div></li>
+      <li class="http"><span class="lane">HTTP</span><div class="step">
+<pre><code>POST /api/products
+{ "sku": "NIKE-HD-M-BLK-L", "name": "Nike Club Hoodie", "description": "Brushed fleece hoodie",
+  "price": 64.99, "initialQuantity": 50,
+  "genderId": 1, "categoryId": 6, "brandId": 1, "sizeId": 4, "colorId": 1,
+  "imageUrl": null, "active": true }</code></pre></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><code>@PreAuthorize(STAFF)</code>. <code>@Valid ProductRequest</code>: SKU and name required, price ≥ 0 with at most 2 decimals, initial quantity ≥ 0, all five lookup ids present.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><b>Create:</b> SKU must be unique (409 "A product with SKU … already exists"). Each lookup id is loaded; a missing one is 400 "Brand 99 does not exist". The product is saved.</p>
+      <p><b>Update:</b> SKU must be unique among the other products. The new initial quantity can't be lower than units already sold or reserved (400 "initialQuantity cannot be lower than the 2 units already sold or reserved"). The fields are copied onto the loaded entity; Hibernate writes the UPDATE at commit, and <code>@PreUpdate</code> sets <code>updated_at</code>.</p></div></li>
+      <li class="db"><span class="lane">DB</span><div class="step">
+<pre><code>SELECT … FROM products WHERE sku = 'NIKE-HD-M-BLK-L';            <span class="c">-- uniqueness</span>
+SELECT * FROM genders WHERE id = 1;  <span class="c">-- and categories, brands, sizes, colors</span>
+INSERT INTO products (sku, name, description, price, initial_quantity, gender_id, category_id,
+                      brand_id, size_id, color_id, image_url, active, created_at, updated_at)
+  VALUES ('NIKE-HD-M-BLK-L', 'Nike Club Hoodie', 'Brushed fleece hoodie', 64.99, 50, 1, 6, 1, 4, 1, NULL, 1, NOW(6), NOW(6));
+<span class="c">-- edit instead:  UPDATE products SET sku=…, name=…, price=…, …, updated_at=NOW(6) WHERE id = 19;</span></code></pre></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>The response is the full <code>ProductResponse</code>. The page shows "Saved "Nike Club Hoodie"", clears the form and reloads the list.</p></div></li>
+    </ol>
+    <div class="effect"><h4>Database after this flow</h4><ul>
+      <li><span class="op ins">INSERT</span> one row in <code>products</code> (create), or <span class="op upd">UPDATE</span> one row (edit)</li>
+    </ul></div>
+  </article>
+
+  <!-- ---------------- Adjust stock -->
+  <article class="flow" id="flow-stock-adjust">
+    <h3>Adjust stock</h3>
+    <div class="meta"><span class="chip role">staff</span><span class="m patch">PATCH</span><code>/api/products/{id}/stock</code><span class="path">admin-products.ts → ProductService.adjustStock</span></div>
+    <ol class="trace">
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>The "Adjust stock" column has a number box. Type <code>20</code> to add 20 units or <code>-5</code> to remove 5, then Apply.</p></div></li>
+      <li class="http"><span class="lane">HTTP</span><div class="step"><pre><code>PATCH /api/products/16/stock
+{ "adjustment": 20 }</code></pre></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><code>adjustStock</code>: new initial = old initial + adjustment. It must stay at or above units sold or reserved, otherwise 400 "Stock cannot go below the 2 units already sold or reserved". It returns the fresh quantity numbers.</p></div></li>
+      <li class="db"><span class="lane">DB</span><div class="step"><pre><code>UPDATE products SET initial_quantity = 23, updated_at = NOW(6) WHERE id = 16;</code></pre></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>Message: "Stock of "Nike Windrunner Women's Jacket" is now 23 (available 21)". The list reloads.</p></div></li>
+    </ol>
+    <div class="effect"><h4>Database after this flow</h4><ul><li><span class="op upd">UPDATE</span> <code>products.initial_quantity</code>. This is the only way stock goes up.</li></ul></div>
+  </article>
+
+  <!-- ---------------- Delete product -->
+  <article class="flow" id="flow-delete">
+    <h3>Delete or deactivate a product</h3>
+    <div class="meta"><span class="chip role">ADMIN</span><span class="chip role">ADVANCED_USER</span><span class="m del">DELETE</span><code>/api/products/{id}</code><span class="path">admin-products.ts → ProductService.delete</span></div>
+    <ol class="trace">
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>The Delete link only shows for ADMIN and ADVANCED_USER. A browser <code>confirm()</code> asks "Delete "…"?" first.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><code>@PreAuthorize(ADMIN_OR_ADVANCED)</code>; a simple user's token gets 403. If any order item references the product, it is <b>deactivated</b> and the message says so. Otherwise it is deleted for real.</p></div></li>
+      <li class="db"><span class="lane">DB</span><div class="step"><pre><code>SELECT … FROM order_items WHERE product_id = 1 LIMIT 1;     <span class="c">-- existsByProductId</span>
+UPDATE products SET active = 0, updated_at = NOW(6) WHERE id = 1;   <span class="c">-- it has orders</span>
+<span class="c">-- or, for a product never ordered:</span>
+DELETE FROM products WHERE id = 19;</code></pre></div></li>
+      <li class="http"><span class="lane">HTTP</span><div class="step"><p><code>200 { "message": "Product 1 is referenced by orders, so it was deactivated instead of deleted" }</code></p></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>The message is shown and the list reloads. The product is now greyed out with an "inactive" badge. It no longer appears in the shop, and <code>/products/1</code> is a 404 for customers. Setting Active back to Yes in the edit form brings it back.</p></div></li>
+    </ol>
+    <div class="effect"><h4>Database after this flow</h4><ul>
+      <li><span class="op upd">UPDATE</span> <code>products.active = 0</code> if the product was ordered, so <code>order_items</code> keep a valid reference</li>
+      <li><span class="op dlt">DELETE</span> the <code>products</code> row if it was never ordered</li>
+    </ul></div>
+  </article>
+
+  <!-- ---------------- Discount -->
+  <article class="flow" id="flow-discount">
+    <h3>Apply a discount</h3>
+    <div class="meta"><span class="chip role">ADMIN</span><span class="m post">POST</span><code>/api/products/{id}/discounts</code><span class="path">admin-products.ts → DiscountController.create → DiscountService.create</span></div>
+    <ol class="trace">
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>Only admins see the Discount column. Type a percentage (1–99) and Apply. The UI sends the description "Admin discount" and no end date.</p></div></li>
+      <li class="http"><span class="lane">HTTP</span><div class="step"><pre><code>POST /api/products/10/discounts
+{ "percentage": 20, "description": "Admin discount", "endDate": null }</code></pre></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><code>@PreAuthorize(ADMIN)</code>. Validation: percentage between 0.01 and 99.99. <code>DiscountService.create</code> checks the product exists, records <code>created_by</code> from the token's username, defaults <code>start_date</code> to today, rejects an end date before the start (400), and defaults <code>active</code> to true.</p></div></li>
+      <li class="db"><span class="lane">DB</span><div class="step"><pre><code>INSERT INTO discounts (product_id, percentage, description, start_date, end_date, active, created_by, created_at)
+  VALUES (10, 20.00, 'Admin discount', '2026-12-04', NULL, 1, 'admin', NOW(6));</code></pre></div></li>
+      <li class="http"><span class="lane">HTTP</span><div class="step"><p><code>201</code> with the discount, including <code>originalPrice: 89.99</code>, <code>discountedPrice: 71.99</code> and <code>currentlyActive: true</code>.</p></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>"20% discount applied to "Levi's 501 Original Jeans"". The list reloads with the new final price and a "-20%" badge.</p></div></li>
+    </ol>
+    <div class="effect"><h4>Database after this flow</h4><ul>
+      <li><span class="op ins">INSERT</span> one row in <code>discounts</code></li>
+      <li><span class="op none">EFFECT</span> nothing on <code>products</code> changes. Every later read calculates the final price from the highest discount active today. Orders already placed keep their old price; new orders copy the discounted price into <code>order_items</code>.</li>
+    </ul></div>
+    <p class="small muted">Changing or removing a discount is API-only: <code>PUT /api/discounts/{id}</code> (for example <code>"active": false</code> or an end date) and <code>DELETE /api/discounts/{id}</code>, both ADMIN. There is no button for them in the UI.</p>
+  </article>
+
+  <!-- ---------------- Catalog -->
+  <article class="flow" id="flow-catalog">
+    <h3>Catalog lookups</h3>
+    <div class="meta"><span class="chip role">staff</span><span class="m get">GET</span><span class="m post">POST</span><span class="m put">PUT</span><span class="m del">DELETE</span><code>/api/{categories|brands|sizes|colors|genders}</code><span class="path">admin-catalog.ts → CategoryController, BrandController, …</span></div>
+    <ol class="trace">
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>Admin → Catalog. A dropdown picks the table; changing it reloads the list. The table shows id, name, slug ("used in search") and the extra field. The add row shows a description box for categories and brands, a hex code for colors, a sort order for sizes.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p>Each of the five tables has its own full stack: <code>CategoryController</code> → <code>CategoryService</code> → <code>CategoryRepository</code>, with <code>CategoryRequest</code> and <code>CategoryResponse</code> records, and the same for genders, brands, sizes and colors. Every controller writes out its five endpoints (list, get, create, update, delete); nothing is inherited. Lists are sorted by name with <code>findAllByOrderByNameAsc</code>; sizes by sort order with <code>findAllByOrderBySortOrderAscNameAsc</code>, so they show XS, S, M, L.</p></div></li>
+      <li class="http"><span class="lane">HTTP</span><div class="step"><pre><code>POST /api/categories
+{ "name": "Hats", "description": "Caps and beanies" }</code></pre></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p>Create (staff): <code>CategoryService.create</code> checks that no category has the slug of the new name yet (409 "Category 'Hats' already exists"). <code>setName</code> also sets the slug. Each type has its own request record: <code>CategoryRequest</code> and <code>BrandRequest</code> take a description, <code>SizeRequest</code> a sort order, <code>ColorRequest</code> a hex code checked against <code>^#[0-9A-Fa-f]{6}$</code>, and <code>GenderRequest</code> only a name.</p>
+      <p>Delete (ADMIN, ADVANCED): <code>CategoryService.delete</code> first counts the products that use the category (<code>productRepository.countByCategoryId</code>). If any do, it refuses with 409 "Category 'Jackets' is used by 4 product(s) and cannot be deleted" and deletes nothing. Otherwise the row is deleted. The foreign keys are still there as a safety net.</p></div></li>
+      <li class="db"><span class="lane">DB</span><div class="step"><pre><code>INSERT INTO categories (name, slug, description) VALUES ('Hats', 'hats', 'Caps and beanies');
+SELECT count(*) FROM products WHERE category_id = 4;   <span class="c">-- Jackets: 4 products → 409, nothing deleted</span>
+SELECT count(*) FROM products WHERE category_id = 7;   <span class="c">-- Hats: 0 products</span>
+DELETE FROM categories WHERE id = 7;</code></pre></div></li>
+    </ol>
+    <div class="effect"><h4>Database after this flow</h4><ul>
+      <li><span class="op ins">INSERT</span> one lookup row with its slug, or <span class="op dlt">DELETE</span> one that no product uses</li>
+    </ul></div>
+    <p class="small muted">Renaming (<code>PUT /api/{resource}/{id}</code>, staff) exists in the API but has no button.</p>
+  </article>
+
+  <!-- ---------------- Reports -->
+  <article class="flow" id="flow-reports">
+    <h3>Reports</h3>
+    <div class="meta"><span class="chip role">ADMIN</span><span class="chip role">ADVANCED_USER</span><span class="m get">GET</span><code>/api/reports/summary</code><span class="m get">GET</span><code>/api/reports/earnings</code><span class="m get">GET</span><code>/api/reports/top-products</code></div>
+    <ol class="trace">
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>Opening Admin → Reports fires three requests: <code>summary</code>, <code>top-products?limit=10</code> and <code>earnings?period=daily</code>. Switching the dropdown to Monthly calls <code>earnings?period=monthly</code>.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><b>Summary</b> (<code>ReportService.summary</code>, read only): a count per status, total revenue of all confirmed, shipped and delivered orders, the number of active products and clients, and every active product with 5 or fewer available units, lowest first.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><b>Earnings</b>: <code>period</code> must be <code>daily</code> or <code>monthly</code>. Default range is the last 30 days or the last 12 months; <code>from</code> and <code>to</code> can override it, up to 5 years. Every day or month in the range is pre-filled with zero, so gaps show. The matching orders are loaded with their items and grouped in Java: orders, items sold and revenue per bucket, then totals and the average order value.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><b>Top products</b>: one aggregate JPQL query grouped by product, ordered by units sold then revenue, limited with a <code>Pageable</code>.</p></div></li>
+      <li class="db"><span class="lane">DB</span><div class="step"><pre><code><span class="c">-- earnings (daily, today = 2026-12-04)</span>
+SELECT DISTINCT o.*, oi.* FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id
+WHERE o.status IN ('CONFIRMED','SHIPPED','DELIVERED')
+  AND o.created_at &gt;= '2026-11-05 00:00' AND o.created_at &lt; '2026-12-05 00:00';
+
+<span class="c">-- top products</span>
+SELECT p.id, p.name, p.sku, SUM(oi.quantity), SUM(oi.line_total)
+FROM order_items oi JOIN orders o ON o.id = oi.order_id JOIN products p ON p.id = oi.product_id
+WHERE o.status IN ('CONFIRMED','SHIPPED','DELIVERED') AND o.created_at &gt;= :from AND o.created_at &lt; :to
+GROUP BY p.id, p.name, p.sku
+ORDER BY SUM(oi.quantity) DESC, SUM(oi.line_total) DESC
+LIMIT 10;
+
+<span class="c">-- after each earnings or top-products report, it is logged:</span>
+INSERT INTO reports (type, parameters, generated_by, generated_at, data)
+  VALUES ('EARNINGS_DAILY', 'from=2026-11-05&amp;to=2026-12-04', 'admin', NOW(6), '{"period":"daily","from":…}');</code></pre></div></li>
+      <li class="http"><span class="lane">HTTP</span><div class="step"><pre><code>{ "period": "monthly", "from": "2026-01-01", "to": "2026-12-04",
+  "totalOrders": 15, "totalItemsSold": 50, "totalRevenue": 2053.52, "averageOrderValue": 136.90,
+  "entries": [ …, { "period": "2026-11", "orders": 7, "itemsSold": 21, "revenue": 1091.64 },
+                    { "period": "2026-12", "orders": 1, "itemsSold": 5, "revenue": 109.77 } ] }</code></pre>
+      <p class="small muted">Figures for a database seeded on 4 December 2026. The totals stay the same for any fresh seed; the split across months moves with the seed date.</p></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>Four summary tiles (revenue, orders, active products, clients), the count per status, the low-stock list, the earnings table with a bar per row scaled to the best period (the daily view hides days without sales), and the top-sellers table.</p></div></li>
+    </ol>
+    <div class="effect"><h4>Database after this flow</h4><ul>
+      <li><span class="op ins">INSERT</span> one row in <code>reports</code> per earnings or top-products request. Opening the tab adds two rows (EARNINGS_DAILY and TOP_PRODUCTS); switching to Monthly adds an EARNINGS_MONTHLY row.</li>
+      <li><span class="op read">READ</span> the summary only reads.</li>
+    </ul></div>
+    <div class="note"><b>Fresh-database numbers:</b> revenue €2,053.52 from 15 orders; 18 orders in total (PENDING 2, CONFIRMED 2, SHIPPED 2, DELIVERED 11, CANCELLED 1); 18 active products; 2 clients; low stock: Adidas Kids 3-Stripes T-Shirt (0) and Nike Windrunner (1); top seller of the last 30 days: Adidas Kids 3-Stripes T-Shirt, 6 units, €107.94. Revenue counts only orders a staff member confirmed; PENDING orders are not money yet.</div>
+  </article>
+
+  <!-- ---------------- Users -->
+  <article class="flow" id="flow-users">
+    <h3>Users and roles</h3>
+    <div class="meta"><span class="chip role">ADMIN</span><span class="m get">GET</span><code>/api/users</code>, <code>/api/roles</code><span class="m post">POST</span><span class="m put">PUT</span><span class="m del">DELETE</span><code>/api/users/{id}</code><span class="path">admin-users.ts → UserController → UserService</span></div>
+    <ol class="trace">
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>Admin → Users (ADMIN only) loads users and roles. The New user form has username, email, password and a role dropdown (default SIMPLE_USER). The table has a role dropdown for staff users other than yourself, an Enabled checkbox (locked for your own row) and Delete (hidden on your own row).</p></div></li>
+      <li class="http"><span class="lane">HTTP</span><div class="step"><pre><code>POST /api/users     { "username": "maria", "email": "maria@webstore.com", "password": "maria123", "role": "SIMPLE_USER" }
+PUT  /api/users/6   { "role": "ADVANCED_USER" }      <span class="c">-- role dropdown</span>
+PUT  /api/users/6   { "enabled": false }             <span class="c">-- checkbox</span>
+DELETE /api/users/6</code></pre></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p>The whole controller is <code>@PreAuthorize(ADMIN)</code>. <code>UserService</code> rules:</p>
+      <ul>
+        <li><b>Create:</b> unique username and email (409), role must exist (400). Creating a CUSTOMER also creates a client row with the username as first name and "-" as last name.</li>
+        <li><b>Update:</b> every field is optional. Email stays unique; a new password is re-hashed. You can't remove your own ADMIN role or disable yourself (400), so the last admin can't lock themselves out. A customer can't become staff or the other way round (400), because orders hang on the client row.</li>
+        <li><b>Delete:</b> not yourself (400). A customer with orders can't be deleted (409 "disable the account instead"). Otherwise the client row is deleted, then the user.</li>
+      </ul></div></li>
+      <li class="db"><span class="lane">DB</span><div class="step"><pre><code>INSERT INTO users (username, email, password, role_id, enabled, created_at) VALUES ('maria', …, '$2a$10$…', 3, 1, NOW(6));
+UPDATE users SET role_id = 2 WHERE id = 6;
+UPDATE users SET enabled = 0 WHERE id = 6;
+DELETE FROM clients WHERE id = …;   <span class="c">-- only for a customer without orders</span>
+DELETE FROM users WHERE id = 6;</code></pre></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>After each successful call the table reloads. A rejected role or enabled change shows the error and also reloads, so the dropdown or checkbox snaps back.</p></div></li>
+    </ol>
+    <div class="effect"><h4>Database after this flow</h4><ul>
+      <li><span class="op ins">INSERT</span> <code>users</code> (and <code>clients</code> for a customer), <span class="op upd">UPDATE</span> <code>users</code>, or <span class="op dlt">DELETE</span> <code>clients</code> + <code>users</code></li>
+    </ul></div>
+    <div class="warn"><b>Role and enabled changes apply at the next login.</b> The role is inside the token, so a promoted user needs to log in again to get the new tabs. A disabled user can't log in any more (403), but a token they already have keeps working until it expires, at most 60 minutes.</div>
+  </article>
+
+  <!-- ---------------- Errors -->
+  <article class="flow" id="flow-errors">
+    <h3>How an error travels back to the screen</h3>
+    <div class="meta"><span class="chip">every flow</span><span class="path">ApiException → GlobalExceptionHandler / JsonSecurityHandler → api.service.ts errorMessage()</span></div>
+    <ol class="trace">
+      <li class="be"><span class="lane">API</span><div class="step"><p>Business rules throw <code>ApiException</code> with a status, for example <code>ApiException.conflict("Insufficient stock …")</code>. Because it is a runtime exception, the transaction rolls back: nothing half-written stays in the database.</p></div></li>
+      <li class="be"><span class="lane">API</span><div class="step"><p><code>GlobalExceptionHandler</code> (<code>@RestControllerAdvice</code>) maps each exception type to a status: <code>ApiException</code> → its own status; validation → 400 with <code>fieldErrors</code>; bad parameter type or unreadable JSON → 400; foreign key or unique violation → 409; access denied → 403; anything unexpected → 500 and a log entry. Errors from the security filters (401, 403) are written by <code>JsonSecurityHandler</code> in the same shape.</p></div></li>
+      <li class="http"><span class="lane">HTTP</span><div class="step"><pre><code>400 Bad Request
+{ "timestamp": "2026-12-04T10:20:00Z", "status": 400, "error": "Bad Request",
+  "message": "Validation failed", "path": "/api/auth/register",
+  "fieldErrors": { "password": "size must be between 6 and 100" } }</code></pre></div></li>
+      <li class="fe"><span class="lane">UI</span><div class="step"><p>Every page's <code>error:</code> callback calls <code>errorMessage(err)</code>: field errors become "password: size must be between 6 and 100"; otherwise the <code>message</code> is shown; status 0 becomes "Cannot reach the server. Is the backend running?". The text goes into an <code>error</code> signal and appears in red.</p></div></li>
+    </ol>
+  </article>
+
+  <!-- ---------------- API only -->
+  <article class="flow" id="flow-api-only">
+    <h3>Features you can only show through Swagger</h3>
+    <div class="meta"><span class="chip">Swagger UI</span><code>http://localhost:8080/swagger-ui.html</code></div>
+    <p>To call protected endpoints in Swagger: run <code>POST /api/auth/login</code>, copy the <code>token</code> value, click <b>Authorize</b> and paste it (without the word Bearer).</p>
+    <div class="tbl"><table>
+      <tr><th>Endpoint</th><th>Who</th><th>What it does</th><th>DB</th></tr>
+      <tr><td><span class="m get">GET</span> <code>/api/auth/me</code></td><td>logged in</td><td>The current user from the token</td><td><span class="op read">READ</span></td></tr>
+      <tr><td><span class="m get">GET</span> <code>/api/orders/{id}</code></td><td>owner, ADMIN, ADVANCED</td><td>One order; another customer's order is 404</td><td><span class="op read">READ</span></td></tr>
+      <tr><td><span class="m get">GET</span> <code>/api/orders?client_id=1&amp;from=…&amp;to=…</code></td><td>ADMIN, ADVANCED</td><td>Order filters the UI doesn't expose</td><td><span class="op read">READ</span></td></tr>
+      <tr><td><span class="m get">GET</span> <code>/api/clients?q=smith</code>, <code>/{id}</code>, <code>/{id}/orders</code></td><td>ADMIN, ADVANCED</td><td>Search clients by name or email, one client, their orders</td><td><span class="op read">READ</span></td></tr>
+      <tr><td><span class="m get">GET</span> <span class="m put">PUT</span> <code>/api/clients/me</code></td><td>CUSTOMER</td><td>Read or update your own profile</td><td><span class="op upd">UPDATE</span> clients</td></tr>
+      <tr><td><span class="m put">PUT</span> <code>/api/clients/{id}</code></td><td>ADMIN</td><td>Edit any client</td><td><span class="op upd">UPDATE</span> clients</td></tr>
+      <tr><td><span class="m get">GET</span> <code>/api/discounts?current=true</code>, <code>/{id}</code></td><td>staff</td><td>All discounts or only those active today</td><td><span class="op read">READ</span></td></tr>
+      <tr><td><span class="m put">PUT</span> <span class="m del">DELETE</span> <code>/api/discounts/{id}</code></td><td>ADMIN</td><td>End, change or remove a discount</td><td><span class="op upd">UPDATE</span> / <span class="op dlt">DELETE</span></td></tr>
+      <tr><td><span class="m get">GET</span> <code>/api/reports/history</code>, <code>/{id}</code></td><td>ADMIN, ADVANCED</td><td>The last 50 stored reports; one with its JSON</td><td><span class="op read">READ</span> reports</td></tr>
+      <tr><td><span class="m put">PUT</span> <code>/api/{lookup}/{id}</code></td><td>staff</td><td>Rename a category, brand, size, color or gender</td><td><span class="op upd">UPDATE</span></td></tr>
+    </table></div>
+  </article>
+</section>
+
+<!-- ============================================================ API REFERENCE -->
+<section id="api">
+  <div class="eyebrow">All routes</div>
+  <h2>Endpoint reference</h2>
+  <p>Base URL <code>http://localhost:8080</code>. JSON in, JSON out. "UI" names the page that calls it.</p>
+  <div class="tbl"><table>
+    <tr><th>Method</th><th>Path</th><th>Access</th><th>UI</th><th>DB</th></tr>
+    <tr><td><span class="m post">POST</span></td><td><code>/api/auth/login</code></td><td>public</td><td>login</td><td><span class="op read">READ</span></td></tr>
+    <tr><td><span class="m post">POST</span></td><td><code>/api/auth/register</code></td><td>public</td><td>register</td><td><span class="op ins">INSERT</span> users, clients</td></tr>
+    <tr><td><span class="m get">GET</span></td><td><code>/api/auth/me</code></td><td>logged in</td><td>–</td><td><span class="op read">READ</span></td></tr>
+    <tr><td><span class="m get">GET</span></td><td><code>/api/products</code>, <code>/api/products/search</code></td><td>public</td><td>shop, admin products</td><td><span class="op read">READ</span></td></tr>
+    <tr><td><span class="m get">GET</span></td><td><code>/api/products/{id}</code></td><td>public</td><td>product page</td><td><span class="op read">READ</span></td></tr>
+    <tr><td><span class="m get">GET</span></td><td><code>/api/products/{id}/quantity</code></td><td>public</td><td>product page</td><td><span class="op read">READ</span></td></tr>
+    <tr><td><span class="m post">POST</span></td><td><code>/api/products</code></td><td>staff</td><td>admin products</td><td><span class="op ins">INSERT</span> products</td></tr>
+    <tr><td><span class="m put">PUT</span></td><td><code>/api/products/{id}</code></td><td>staff</td><td>admin products</td><td><span class="op upd">UPDATE</span> products</td></tr>
+    <tr><td><span class="m patch">PATCH</span></td><td><code>/api/products/{id}/stock</code></td><td>staff</td><td>admin products</td><td><span class="op upd">UPDATE</span> products</td></tr>
+    <tr><td><span class="m del">DELETE</span></td><td><code>/api/products/{id}</code></td><td>ADMIN, ADV</td><td>admin products</td><td><span class="op dlt">DELETE</span> or <span class="op upd">UPDATE</span> active</td></tr>
+    <tr><td><span class="m get">GET</span></td><td><code>/api/products/{id}/discounts</code></td><td>public</td><td>product page</td><td><span class="op read">READ</span></td></tr>
+    <tr><td><span class="m post">POST</span></td><td><code>/api/products/{id}/discounts</code></td><td>ADMIN</td><td>admin products</td><td><span class="op ins">INSERT</span> discounts</td></tr>
+    <tr><td><span class="m get">GET</span></td><td><code>/api/discounts</code>, <code>/api/discounts/{id}</code></td><td>staff</td><td>–</td><td><span class="op read">READ</span></td></tr>
+    <tr><td><span class="m put">PUT</span> <span class="m del">DELETE</span></td><td><code>/api/discounts/{id}</code></td><td>ADMIN</td><td>–</td><td><span class="op upd">UPDATE</span> / <span class="op dlt">DELETE</span></td></tr>
+    <tr><td><span class="m get">GET</span></td><td><code>/api/{lookup}</code>, <code>/api/{lookup}/{id}</code></td><td>public</td><td>shop filters, admin</td><td><span class="op read">READ</span></td></tr>
+    <tr><td><span class="m post">POST</span> <span class="m put">PUT</span></td><td><code>/api/{lookup}</code>, <code>/api/{lookup}/{id}</code></td><td>staff</td><td>admin catalog (POST)</td><td><span class="op ins">INSERT</span> / <span class="op upd">UPDATE</span></td></tr>
+    <tr><td><span class="m del">DELETE</span></td><td><code>/api/{lookup}/{id}</code></td><td>ADMIN, ADV</td><td>admin catalog</td><td><span class="op dlt">DELETE</span> (409 if in use)</td></tr>
+    <tr><td><span class="m post">POST</span></td><td><code>/api/orders</code></td><td>CUSTOMER</td><td>cart</td><td><span class="op ins">INSERT</span> orders, order_items</td></tr>
+    <tr><td><span class="m get">GET</span></td><td><code>/api/orders/my</code></td><td>CUSTOMER</td><td>my orders</td><td><span class="op read">READ</span></td></tr>
+    <tr><td><span class="m post">POST</span></td><td><code>/api/orders/{id}/cancel</code></td><td>CUSTOMER (own)</td><td>my orders</td><td><span class="op upd">UPDATE</span> orders</td></tr>
+    <tr><td><span class="m get">GET</span></td><td><code>/api/orders</code></td><td>ADMIN, ADV</td><td>admin orders</td><td><span class="op read">READ</span></td></tr>
+    <tr><td><span class="m get">GET</span></td><td><code>/api/orders/{id}</code></td><td>owner, ADMIN, ADV</td><td>–</td><td><span class="op read">READ</span></td></tr>
+    <tr><td><span class="m patch">PATCH</span></td><td><code>/api/orders/{id}/status</code></td><td>ADMIN, ADV</td><td>admin orders</td><td><span class="op upd">UPDATE</span> orders</td></tr>
+    <tr><td><span class="m get">GET</span> <span class="m put">PUT</span></td><td><code>/api/clients/me</code></td><td>CUSTOMER</td><td>–</td><td><span class="op read">READ</span> / <span class="op upd">UPDATE</span></td></tr>
+    <tr><td><span class="m get">GET</span></td><td><code>/api/clients</code>, <code>/{id}</code>, <code>/{id}/orders</code></td><td>ADMIN, ADV</td><td>–</td><td><span class="op read">READ</span></td></tr>
+    <tr><td><span class="m put">PUT</span></td><td><code>/api/clients/{id}</code></td><td>ADMIN</td><td>–</td><td><span class="op upd">UPDATE</span> clients</td></tr>
+    <tr><td><span class="m get">GET</span></td><td><code>/api/users</code>, <code>/api/users/{id}</code>, <code>/api/roles</code></td><td>ADMIN</td><td>admin users</td><td><span class="op read">READ</span></td></tr>
+    <tr><td><span class="m post">POST</span> <span class="m put">PUT</span> <span class="m del">DELETE</span></td><td><code>/api/users</code>, <code>/api/users/{id}</code></td><td>ADMIN</td><td>admin users</td><td><span class="op ins">INSERT</span> / <span class="op upd">UPDATE</span> / <span class="op dlt">DELETE</span></td></tr>
+    <tr><td><span class="m get">GET</span></td><td><code>/api/reports/earnings</code>, <code>/top-products</code></td><td>ADMIN, ADV</td><td>admin reports</td><td><span class="op ins">INSERT</span> reports</td></tr>
+    <tr><td><span class="m get">GET</span></td><td><code>/api/reports/summary</code></td><td>ADMIN, ADV</td><td>admin reports</td><td><span class="op read">READ</span></td></tr>
+    <tr><td><span class="m get">GET</span></td><td><code>/api/reports/history</code>, <code>/history/{id}</code></td><td>ADMIN, ADV</td><td>–</td><td><span class="op read">READ</span></td></tr>
+  </table></div>
+  <p class="small muted"><code>{lookup}</code> is one of <code>categories</code>, <code>brands</code>, <code>sizes</code>, <code>colors</code>, <code>genders</code>. "staff" means ADMIN, ADVANCED_USER and SIMPLE_USER.</p>
+</section>
+
+<!-- ============================================================ DEMO SCRIPT -->
+<section id="demo">
+  <div class="eyebrow">About 12 minutes</div>
+  <h2>Demo script</h2>
+  <p>Before you start: reseed the database, start all three parts, run <code>./mvnw test</code> once so the result is ready, and open a normal browser window, a private window, and a tab with Swagger.</p>
+  <ol class="acts">
+    <li>
+      <h4>Shop as a guest <span class="time">1.5 min</span></h4>
+      <ol>
+        <li>Open <code>localhost:4200</code>. 18 products, 12 per page, Next works.</li>
+        <li>Filter Women + Tommy Hilfiger + M + Red, price 20 to 100, Apply → 1 product.</li>
+        <li>Reset, then Men + Jackets, 50 to 200 → 2 products. Point at the puffer: €189 struck through, €141.75, -25%.</li>
+        <li>Availability: Out of stock → Adidas Kids 3-Stripes T-Shirt.</li>
+      </ol>
+      <div class="say"><b>Say:</b> "Each filter becomes a query parameter. The backend builds the SQL WHERE clause from whichever filters are present, joins the lookup tables by slug, and pages the result. Stock and discounts for the whole page come from three extra queries, not three per product."</div>
+    </li>
+    <li>
+      <h4>Real-time quantity <span class="time">1.5 min</span></h4>
+      <ol>
+        <li>Open the Nike Windrunner (<code>/products/16</code>): initial 3, sold 1, current 2, reserved 1, available 1.</li>
+        <li>Show the discount table on the Adidas Tiro Track Jacket: one expired discount, marked Inactive.</li>
+      </ol>
+      <div class="say"><b>Say:</b> "We never store current stock. It is the initial quantity minus units in confirmed, shipped or delivered orders. Pending orders reserve units. Cancelled orders don't count, so cancelling releases stock without any extra code."</div>
+    </li>
+    <li>
+      <h4>A customer buys something <span class="time">2 min</span></h4>
+      <ol>
+        <li>Log in as <code>john</code> / <code>john123</code> (or register a new customer).</li>
+        <li>Add the puffer jacket and 2 Adidas Tiro Track Jackets to the cart. Cart shows the total.</li>
+        <li>Place order → My orders shows #19, PENDING, €291.73, with the 25% stored on the puffer line.</li>
+        <li>Open the puffer's page: reserved went up by 1.</li>
+      </ol>
+      <div class="say"><b>Say:</b> "The browser sends only product ids and quantities. The server looks up today's discount and copies the final price into the order item, so this order keeps its price even if the sale ends tomorrow."</div>
+    </li>
+    <li>
+      <h4>Two customers, one jacket left <span class="time">1.5 min</span></h4>
+      <ol>
+        <li>In the private window, log in as <code>emma</code> and add the Windrunner to the cart (it caps at 1).</li>
+        <li>In the normal window, john adds the Windrunner and places the order. It succeeds.</li>
+        <li>Back as emma, Place order → red error "Insufficient stock for 'Nike Windrunner Women's Jacket': requested 1, available 0".</li>
+      </ol>
+      <div class="say"><b>Say:</b> "Placing an order locks the product rows with SELECT … FOR UPDATE. If two orders arrive at the same moment, the second waits, then recounts and sees the first order. That is how we prevent overselling."</div>
+    </li>
+    <li>
+      <h4>Staff workflow and reports <span class="time">2 min</span></h4>
+      <ol>
+        <li>Log out, log in as <code>advanced</code>. Tabs: Products, Catalog, Orders, Reports. No Users tab, no Discount column.</li>
+        <li>Orders → filter PENDING → Confirm #19. Open the puffer's page: reserved went down, sold went up.</li>
+        <li>Reports: summary tiles, low-stock list, daily and monthly earnings, top sellers.</li>
+      </ol>
+      <div class="say"><b>Say:</b> "Status changes follow a fixed workflow enforced by the backend. Revenue only counts confirmed, shipped and delivered orders. Every generated report is also saved in the reports table with who made it and its JSON."</div>
+    </li>
+    <li>
+      <h4>Role limits and API errors <span class="time">1.5 min</span></h4>
+      <ol>
+        <li>Log in as <code>simple</code>: only Products and Catalog, no Delete links.</li>
+        <li>In Swagger, call <code>DELETE /api/products/1</code> without a token → 401 JSON. Authorize with the simple user's token → 403 JSON.</li>
+      </ol>
+      <div class="say"><b>Say:</b> "Hiding buttons is only for convenience. The backend checks the role on every endpoint with @PreAuthorize, and every error has the same JSON format."</div>
+    </li>
+    <li>
+      <h4>Admin powers <span class="time">1.5 min</span></h4>
+      <ol>
+        <li>Log in as <code>admin</code>. Products → Discount 20 on Levi's 501 → shop shows €71.99.</li>
+        <li>Delete a product that has orders → it is deactivated, not deleted.</li>
+        <li>Catalog → try to delete Jackets → 409 "Category 'Jackets' is used by 4 product(s) and cannot be deleted".</li>
+        <li>Users → create a SIMPLE_USER, change it to ADVANCED_USER, untick Enabled. Point out you can't change or disable your own row.</li>
+      </ol>
+    </li>
+    <li>
+      <h4>Tests <span class="time">0.5 min</span></h4>
+      <ol><li>Show the <code>./mvnw test</code> output: 49 tests, all passing, run against an in-memory H2 database.</li></ol>
+    </li>
+  </ol>
+</section>
+
+<!-- ============================================================ Q&A -->
+<section id="qa">
+  <div class="eyebrow">Prepare answers</div>
+  <h2>Questions you may get</h2>
+  <dl class="qa">
+    <dt>Why is there no stock column?</dt>
+    <dd><p>One source of truth. If stock were a column, every place that creates, confirms or cancels an order would have to update it, and one missed path would make it wrong forever. Calculating it from the order rows means it is always consistent with the orders. The cost is an aggregate query, which we keep cheap by grouping for a whole page at once.</p></dd>
+
+    <dt>How do you stop overselling?</dt>
+    <dd><p>The order is placed in one transaction that first locks the product rows with <code>SELECT … FOR UPDATE</code> (<code>@Lock(PESSIMISTIC_WRITE)</code> in <code>ProductRepository</code>). A second order for the same product waits until the first commits, then recounts. Rows are locked in id order to avoid deadlocks.</p></dd>
+
+    <dt>Why copy the price into order_items?</dt>
+    <dd><p>An order is a historical record. If we only stored the product id, a later price change or discount would change old orders and the earnings reports. Storing <code>unit_price</code>, <code>discount_percentage</code> and <code>line_total</code> freezes what the customer actually paid.</p></dd>
+
+    <dt>How are discounts applied?</dt>
+    <dd><p>They are not written into the product. On every read, the service finds discounts that are enabled and whose date range contains today, and takes the highest percentage. <code>Prices.applyDiscount</code> calculates the final price and rounds half-up to cents. At checkout that price is copied into the order.</p></dd>
+
+    <dt>Why JWT instead of sessions?</dt>
+    <dd><p>REST services should be stateless. The token carries the username, user id and role, so any request can be authorized without a server-side session. It is signed with HS256, so it can't be forged or edited. It expires after 60 minutes. CSRF protection is off because the token travels in a header, not a cookie.</p></dd>
+
+    <dt>Where exactly is authorization enforced?</dt>
+    <dd><p>Three places in the backend: URL rules in <code>SecurityConfig</code> (what is public), <code>@PreAuthorize</code> on each controller method (which role), and checks inside services that need data (a customer only sees their own orders, an admin can't demote themselves). The Angular guards and hidden buttons are only user experience.</p></dd>
+
+    <dt>Why 404 and not 403 for another customer's order?</dt>
+    <dd><p>A 403 would confirm that order 17 exists. A 404 reveals nothing, so a customer can't learn how many orders the store has by trying ids.</p></dd>
+
+    <dt>How does the search support any combination of filters?</dt>
+    <dd><p>With the JPA Criteria API through a Spring Data <code>Specification</code>. <code>ProductSpecifications.matching</code> starts with an empty list of conditions and adds one per filter that is present. All conditions are joined with AND. Inside one filter, comma-separated values are OR.</p></dd>
+
+    <dt>What are slugs for?</dt>
+    <dd><p>They make names usable in URLs and case-insensitive: <code>?brand=Tommy Hilfiger</code>, <code>tommy hilfiger</code> and <code>tommy_hilfiger</code> all become the slug <code>tommy_hilfiger</code>. They are unique, so two brands can't differ only by case or punctuation.</p></dd>
+
+    <dt>Why are products deactivated instead of deleted?</dt>
+    <dd><p><code>order_items.product_id</code> is a foreign key. Deleting a product that was ordered would either fail or destroy order history. Setting <code>active = 0</code> hides it from customers and keeps old orders intact.</p></dd>
+
+    <dt>How is the database schema created?</dt>
+    <dd><p>From the JPA entities, by Hibernate with <code>ddl-auto=update</code>. Constraints like <code>UNIQUE</code>, <code>NOT NULL</code>, lengths and precision come from the <code>@Column</code> annotations. <code>database/schema.sql</code> is an export of what Hibernate created.</p></dd>
+
+    <dt>Why is open-in-view disabled?</dt>
+    <dd><p>So database access only happens inside service transactions. Controllers receive DTOs that are already complete, and there are no surprise queries while JSON is being written.</p></dd>
+
+    <dt>How does the frontend reach the backend if they run on different ports?</dt>
+    <dd><p>In development, <code>ng serve</code> proxies <code>/api</code> to port 8080 using <code>proxy.conf.json</code>, so the browser sees one origin. CORS is still configured for <code>http://localhost:4200</code> in case the frontend calls the API directly.</p></dd>
+
+    <dt>How do you test it?</dt>
+    <dd><p>49 integration tests with <code>@SpringBootTest</code> and MockMvc. They start the full application on an in-memory H2 database in MySQL mode, with the same seed data, and log in as real users. Each test runs in a transaction that is rolled back, so tests don't affect each other.</p></dd>
+
+    <dt>How are passwords stored?</dt>
+    <dd><p>As BCrypt hashes with a random salt. The plain password is never stored and never returned. Login uses <code>passwordEncoder.matches</code>.</p></dd>
+  </dl>
+</section>
+
+<!-- ============================================================ LIMITS -->
+<section id="limits">
+  <div class="eyebrow">Know them before someone asks</div>
+  <h2>Weak spots to know</h2>
+  <p>None of these break the demo, but a reviewer might find them. Saying "yes, and this is how I would fix it" is a strong answer.</p>
+  <div class="tbl"><table>
+    <tr><th>Point</th><th>Why it happens</th><th>How you would fix it</th></tr>
+    <tr><td>A disabled user's existing token works until it expires</td><td>Tokens are checked by signature only, not against the database</td><td>Check <code>enabled</code> in the JWT converter, keep tokens short, or keep a denylist</td></tr>
+    <tr><td>Role changes apply only after the next login</td><td>The role is stored inside the token</td><td>Same as above, or read the role from the database per request</td></tr>
+    <tr><td>Report endpoints are GET requests that also write a row</td><td>Every generated report is logged to <code>reports</code> on purpose, for history</td><td>Make report generation a POST and keep GET for reading history</td></tr>
+    <tr><td>Deleting a never-ordered product that has a discount fails</td><td>The foreign key from <code>discounts</code> blocks the DELETE</td><td>Delete its discounts first in <code>ProductService.delete</code>, or deactivate</td></tr>
+    <tr><td>Seeded orders have no discounts applied</td><td>The seeder writes list prices directly</td><td>Run seed orders through <code>OrderService</code></td></tr>
+    <tr><td>Earnings group orders by the day they were placed</td><td>There is no confirmation timestamp</td><td>Add a <code>confirmed_at</code> column</td></tr>
+    <tr><td>Admin product list shows at most 100 products</td><td>It loads one page of size 100</td><td>Add paging to the admin table</td></tr>
+    <tr><td>Cart prices can be out of date</td><td>The cart is a browser snapshot</td><td>Already handled: the server recalculates; the UI could refresh prices on the cart page</td></tr>
+    <tr><td>Development settings</td><td><code>ddl-auto=update</code> and a default JWT secret</td><td>Use Flyway or Liquibase migrations and set <code>JWT_SECRET</code> in production</td></tr>
+  </table></div>
+</section>
+
+<!-- ============================================================ TESTS -->
+<section id="tests">
+  <div class="eyebrow">backend/src/test</div>
+  <h2>Tests</h2>
+<pre><code>cd backend
+./mvnw test</code></pre>
+  <p><code>ApiTestSupport</code> is the base class: <code>@SpringBootTest</code> + <code>@Transactional</code>, MockMvc with Spring Security, helpers to log in as each demo user. The test <code>application.properties</code> points at H2 in MySQL mode with <code>create-drop</code>, so no Docker is needed.</p>
+  <div class="tbl"><table>
+    <tr><th>Class</th><th class="num">Tests</th><th>What they prove</th></tr>
+    <tr><td><code>AuthApiTest</code></td><td class="num">7</td><td>Login returns a JWT and role; wrong password rejected; register creates a customer with a client profile; duplicate username rejected; registration validated; no token → 401; invalid token → 401</td></tr>
+    <tr><td><code>ProductSearchApiTest</code></td><td class="num">10</td><td>Gender and category filter; the assignment's combined example; price range; multiple values per filter; availability; sorting and paging; discount in the final price; invalid price range; quantity = initial − sold in confirmed orders; unknown product → 404</td></tr>
+    <tr><td><code>OrderFlowApiTest</code></td><td class="num">8</td><td>Placing and confirming an order updates real-time quantity; ordering more than available → 409; discounted price used; a customer can't see another's order; invalid status change rejected; customer cancels own pending order; staff filter by status; empty order invalid</td></tr>
+    <tr><td><code>RoleAccessApiTest</code></td><td class="num">8</td><td>Anonymous and customers can't create products; a simple user manages but can't delete; reports only for admin and advanced; orders list only for admin and advanced; only admin applies discounts; only admin manages users; lookups created by staff and protected when in use</td></tr>
+    <tr><td><code>LookupApiTest</code></td><td class="num">10</td><td>Lists are public and sorted (sizes by sort order); create, get, update and delete for each of the five types; a name whose slug already exists → 409; values used by products can't be deleted (409); anonymous → 401, customer → 403, simple user can't delete; unknown id → 404; extra fields sent by the catalog page are ignored</td></tr>
+    <tr><td><code>ReportApiTest</code></td><td class="num">6</td><td>Daily earnings cover 30 days; monthly cover 12 months; top products ordered by units; reports stored in history; invalid period rejected; summary lists low-stock products</td></tr>
+  </table></div>
+</section>
+
+<!-- ============================================================ FILES -->
+<section id="files">
+  <div class="eyebrow">Code map</div>
+  <h2>Where the code lives</h2>
+  <div class="split">
+    <div>
+      <h4>Backend · <code>backend/src/main/java/com/webstore/</code></h4>
+      <div class="tbl"><table>
+        <tr><th>File</th><th>Look here for</th></tr>
+        <tr><td><code>config/SecurityConfig.java</code></td><td>Public URLs, JWT encoder and decoder, roles, CORS, BCrypt</td></tr>
+        <tr><td><code>config/DataSeeder.java</code></td><td>All demo data</td></tr>
+        <tr><td><code>security/JwtService.java</code></td><td>Token claims and expiry</td></tr>
+        <tr><td><code>security/CurrentUser.java</code></td><td>Reading uid, username, roles from the token</td></tr>
+        <tr><td><code>security/Authorities.java</code></td><td>The four <code>@PreAuthorize</code> expressions</td></tr>
+        <tr><td><code>web/ProductController.java</code></td><td>Search parameters, availability parsing</td></tr>
+        <tr><td><code>web/CategoryController.java</code> (and <code>Gender</code>, <code>Brand</code>, <code>Size</code>, <code>Color</code>)</td><td>The five lookup APIs, one controller each</td></tr>
+        <tr><td><code>service/CategoryService.java</code> (and the other four)</td><td>Lookup rules: unique slug, no delete while products use it</td></tr>
+        <tr><td><code>service/ProductService.java</code></td><td>Search validation, create, update, stock, delete</td></tr>
+        <tr><td><code>service/ProductSpecifications.java</code></td><td>Dynamic WHERE clause, availability subquery</td></tr>
+        <tr><td><code>service/StockService.java</code>, <code>StockLevel.java</code></td><td>Stock formulas</td></tr>
+        <tr><td><code>service/OrderService.java</code></td><td>Checkout, locking, status changes, ownership</td></tr>
+        <tr><td><code>service/DiscountService.java</code></td><td>Active discounts, highest wins</td></tr>
+        <tr><td><code>service/ReportService.java</code></td><td>Earnings, top products, summary, history</td></tr>
+        <tr><td><code>service/UserService.java</code></td><td>User rules and self-protection</td></tr>
+        <tr><td><code>domain/OrderStatus.java</code></td><td>Workflow and the SOLD / RESERVED sets</td></tr>
+        <tr><td><code>repository/ProductRepository.java</code></td><td><code>findAllByIdForUpdate</code> (the lock)</td></tr>
+        <tr><td><code>repository/OrderItemRepository.java</code></td><td>Stock sums and the top-products query</td></tr>
+        <tr><td><code>exception/GlobalExceptionHandler.java</code></td><td>Exception → status mapping</td></tr>
+        <tr><td><code>util/Prices.java</code>, <code>util/Slugs.java</code></td><td>Discount math, slug rule</td></tr>
+      </table></div>
+    </div>
+    <div>
+      <h4>Frontend · <code>frontend/src/app/</code></h4>
+      <div class="tbl"><table>
+        <tr><th>File</th><th>Look here for</th></tr>
+        <tr><td><code>app.config.ts</code></td><td>Router and HttpClient setup</td></tr>
+        <tr><td><code>app.routes.ts</code></td><td>Routes and role guards</td></tr>
+        <tr><td><code>app.ts</code></td><td>Header and navigation per role</td></tr>
+        <tr><td><code>api.service.ts</code></td><td>Every HTTP call, <code>errorMessage()</code></td></tr>
+        <tr><td><code>auth.service.ts</code></td><td>Token storage and role signals</td></tr>
+        <tr><td><code>auth.interceptor.ts</code></td><td>Bearer header, logout on 401</td></tr>
+        <tr><td><code>role.guard.ts</code></td><td>Route protection</td></tr>
+        <tr><td><code>cart.service.ts</code></td><td>Cart in localStorage</td></tr>
+        <tr><td><code>models.ts</code></td><td>Types that mirror the DTOs</td></tr>
+        <tr><td><code>pages/products.ts</code></td><td>Shop and filter panel</td></tr>
+        <tr><td><code>pages/product-detail.ts</code></td><td>Details, real-time stock, discounts</td></tr>
+        <tr><td><code>pages/cart.ts</code></td><td>Cart and checkout</td></tr>
+        <tr><td><code>pages/my-orders.ts</code></td><td>Customer orders and cancel</td></tr>
+        <tr><td><code>pages/login.ts</code>, <code>register.ts</code></td><td>Auth forms</td></tr>
+        <tr><td><code>pages/admin/admin-layout.ts</code></td><td>Admin tabs per role</td></tr>
+        <tr><td><code>pages/admin/admin-products.ts</code></td><td>Product form, stock, discount, delete</td></tr>
+        <tr><td><code>pages/admin/admin-catalog.ts</code></td><td>Lookup tables</td></tr>
+        <tr><td><code>pages/admin/admin-orders.ts</code></td><td>Status buttons (<code>NEXT</code> map)</td></tr>
+        <tr><td><code>pages/admin/admin-reports.ts</code></td><td>Summary, earnings, top sellers</td></tr>
+        <tr><td><code>pages/admin/admin-users.ts</code></td><td>User management</td></tr>
+        <tr><td><code>../../proxy.conf.json</code></td><td>The <code>/api</code> → <code>:8080</code> proxy</td></tr>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+  </main>
+</div>
+
+<script>
+(function () {
+  // Contents: open on wide screens, collapsed on phones.
+  var details = document.getElementById('toc-details');
+  function syncToc() {
+    if (!details) return;
+    details.open = window.matchMedia('(min-width: 981px)').matches;
+  }
+  syncToc();
+  window.matchMedia('(min-width: 981px)').addEventListener('change', syncToc);
+
+  // Close the contents after picking a section on phones.
+  document.querySelectorAll('.toc a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      if (!window.matchMedia('(min-width: 981px)').matches && details) details.open = false;
+    });
+  });
+
+  // Highlight the section being read.
+  var links = {};
+  document.querySelectorAll('.toc a[href^="#"]').forEach(function (a) {
+    links[a.getAttribute('href').slice(1)] = a;
+  });
+  var targets = Array.prototype.slice.call(document.querySelectorAll('main section[id], main article.flow[id]'));
+  if (!('IntersectionObserver' in window) || !targets.length) return;
+  var visible = {};
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { visible[e.target.id] = e.isIntersecting; });
+    var current = null;
+    for (var i = 0; i < targets.length; i++) {
+      if (visible[targets[i].id]) { current = targets[i].id; break; }
+    }
+    if (!current) return;
+    Object.keys(links).forEach(function (id) { links[id].classList.remove('current'); });
+    if (links[current]) links[current].classList.add('current');
+    var parentSection = document.getElementById(current).closest('section[id]');
+    if (parentSection && parentSection.id !== current && links[parentSection.id]) {
+      links[parentSection.id].classList.add('current');
+    }
+  }, { rootMargin: '-10% 0px -70% 0px' });
+  targets.forEach(function (t) { observer.observe(t); });
+})();
+</script>
+<script type="module">
+  // Local copy only: render the Mermaid diagrams when the file is opened directly (needs internet).
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs';
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict' });
+</script>

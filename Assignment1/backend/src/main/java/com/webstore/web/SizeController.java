@@ -1,34 +1,66 @@
 package com.webstore.web;
 
-import com.webstore.domain.Size;
-import com.webstore.dto.LookupRequest;
-import com.webstore.repository.SizeRepository;
+import com.webstore.dto.SizeRequest;
+import com.webstore.dto.SizeResponse;
+import com.webstore.security.Authorities;
+import com.webstore.service.SizeService;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.data.domain.Sort;
-import org.springframework.web.bind.annotation.RequestMapping;
+import jakarta.validation.Valid;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/sizes")
 @Tag(name = "Sizes")
-public class SizeController extends LookupController<Size> {
+public class SizeController {
 
-    public SizeController(SizeRepository repository) {
-        super(repository, "Size");
+    private final SizeService sizeService;
+
+    public SizeController(SizeService sizeService) {
+        this.sizeService = sizeService;
     }
 
-    @Override
-    protected Size newEntity() {
-        return new Size();
+    @GetMapping("/api/sizes")
+    @Operation(summary = "List all sizes (public)")
+    public List<SizeResponse> list() {
+        return sizeService.list();
     }
 
-    @Override
-    protected void applyExtra(Size entity, LookupRequest request) {
-        entity.setSortOrder(request.sortOrder());
+    @GetMapping("/api/sizes/{id}")
+    @Operation(summary = "Get one size by id (public)")
+    public SizeResponse get(@PathVariable Long id) {
+        return sizeService.get(id);
     }
 
-    @Override
-    protected Sort sort() {
-        return Sort.by("sortOrder", "name");
+    @PostMapping("/api/sizes")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize(Authorities.STAFF)
+    @Operation(summary = "Create a size (ADMIN, ADVANCED_USER, SIMPLE_USER)")
+    public SizeResponse create(@Valid @RequestBody SizeRequest request) {
+        return sizeService.create(request);
+    }
+
+    @PutMapping("/api/sizes/{id}")
+    @PreAuthorize(Authorities.STAFF)
+    @Operation(summary = "Update a size (ADMIN, ADVANCED_USER, SIMPLE_USER)")
+    public SizeResponse update(@PathVariable Long id, @Valid @RequestBody SizeRequest request) {
+        return sizeService.update(id, request);
+    }
+
+    @DeleteMapping("/api/sizes/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize(Authorities.ADMIN_OR_ADVANCED)
+    @Operation(summary = "Delete a size that no product uses (ADMIN, ADVANCED_USER)")
+    public void delete(@PathVariable Long id) {
+        sizeService.delete(id);
     }
 }

@@ -1,6 +1,5 @@
 package com.webstore.service;
 
-import com.webstore.domain.NamedEntity;
 import com.webstore.domain.Product;
 import com.webstore.dto.LookupRef;
 import com.webstore.dto.MessageResponse;
@@ -15,7 +14,6 @@ import com.webstore.repository.BrandRepository;
 import com.webstore.repository.CategoryRepository;
 import com.webstore.repository.ColorRepository;
 import com.webstore.repository.GenderRepository;
-import com.webstore.repository.LookupRepository;
 import com.webstore.repository.OrderItemRepository;
 import com.webstore.repository.ProductRepository;
 import com.webstore.repository.SizeRepository;
@@ -187,19 +185,20 @@ public class ProductService {
         product.setDescription(request.description());
         product.setPrice(request.price());
         product.setInitialQuantity(request.initialQuantity());
-        product.setGender(lookup(genderRepository, request.genderId(), "Gender"));
-        product.setCategory(lookup(categoryRepository, request.categoryId(), "Category"));
-        product.setBrand(lookup(brandRepository, request.brandId(), "Brand"));
-        product.setSize(lookup(sizeRepository, request.sizeId(), "Size"));
-        product.setColor(lookup(colorRepository, request.colorId(), "Color"));
+        product.setGender(genderRepository.findById(request.genderId())
+                .orElseThrow(() -> ApiException.badRequest("Gender " + request.genderId() + " does not exist")));
+        product.setCategory(categoryRepository.findById(request.categoryId())
+                .orElseThrow(() -> ApiException.badRequest("Category " + request.categoryId() + " does not exist")));
+        product.setBrand(brandRepository.findById(request.brandId())
+                .orElseThrow(() -> ApiException.badRequest("Brand " + request.brandId() + " does not exist")));
+        product.setSize(sizeRepository.findById(request.sizeId())
+                .orElseThrow(() -> ApiException.badRequest("Size " + request.sizeId() + " does not exist")));
+        product.setColor(colorRepository.findById(request.colorId())
+                .orElseThrow(() -> ApiException.badRequest("Color " + request.colorId() + " does not exist")));
         product.setImageUrl(request.imageUrl());
         if (request.active() != null) {
             product.setActive(request.active());
         }
-    }
-
-    private <E extends NamedEntity> E lookup(LookupRepository<E> repository, Long id, String label) {
-        return repository.findById(id).orElseThrow(() -> ApiException.badRequest(label + " " + id + " does not exist"));
     }
 
     private Product find(Long id) {

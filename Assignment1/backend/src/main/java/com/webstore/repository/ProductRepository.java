@@ -20,6 +20,17 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
 
     List<Product> findByActiveTrue();
 
+    // How many products use a gender, category, brand, size or color. A value that is in use cannot be deleted.
+    long countByGenderId(Long genderId);
+
+    long countByCategoryId(Long categoryId);
+
+    long countByBrandId(Long brandId);
+
+    long countBySizeId(Long sizeId);
+
+    long countByColorId(Long colorId);
+
     // Used while placing an order to prevent overselling.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Product p where p.id in :ids order by p.id")
