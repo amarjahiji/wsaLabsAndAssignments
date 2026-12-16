@@ -1,0 +1,134 @@
+name: online-library
+
+services:
+  catalog-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${CATALOG_DB_NAME:?set CATALOG_DB_NAME in .env}
+      POSTGRES_USER: ${CATALOG_DB_USER:?set CATALOG_DB_USER in .env}
+      POSTGRES_PASSWORD: ${CATALOG_DB_PASS:?set CATALOG_DB_PASS in .env}
+    volumes:
+      - catalog-db-data:/var/lib/postgresql/data
+      - ./catalog-service/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [catalog-net]
+    restart: unless-stopped
+
+  catalog-service:
+    build: ./catalog-service
+    environment:
+      DB_HOST: catalog-db
+      DB_NAME: ${CATALOG_DB_NAME}
+      DB_USER: ${CATALOG_DB_USER}
+      DB_PASS: ${CATALOG_DB_PASS}
+    ports:
+      - "${CATALOG_PORT:-5001}:5000"
+    depends_on:
+      catalog-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks: [catalog-net, library-net]
+    restart: unless-stopped
+
+  user-db:
+    image: mongo:8.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${USER_DB_USER:?set USER_DB_USER in .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${USER_DB_PASS:?set USER_DB_PASS in .env}
+      MONGO_INITDB_DATABASE: ${USER_DB_NAME:?set USER_DB_NAME in .env}
+    volumes:
+      - user-db-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [user-net]
+    restart: unless-stopped
+
+  user-service:
+    build: ./user-service
+    environment:
+      DB_HOST: user-db
+      DB_NAME: ${USER_DB_NAME}
+      DB_USER: ${USER_DB_USER}
+      DB_PASS: ${USER_DB_PASS}
+    ports:
+      - "${USER_PORT:-5002}:5000"
+    depends_on:
+      user-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks: [user-net, library-net]
+    restart: unless-stopped
+
+  order-db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${ORDER_DB_NAME:?set ORDER_DB_NAME in .env}
+      MYSQL_USER: ${ORDER_DB_USER:?set ORDER_DB_USER in .env}
+      MYSQL_PASSWORD: ${ORDER_DB_PASS:?set ORDER_DB_PASS in .env}
+      MYSQL_ROOT_PASSWORD: ${ORDER_DB_ROOT_PASS:?set ORDER_DB_ROOT_PASS in .env}
+    volumes:
+      - order-db-data:/var/lib/mysql
+      - ./order-service/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      # TCP, not the socket: the temporary server used during initialisation does not listen on TCP.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [order-net]
+    restart: unless-stopped
+
+  order-service:
+    build: ./order-service
+    environment:
+      DB_HOST: order-db
+      DB_NAME: ${ORDER_DB_NAME}
+      DB_USER: ${ORDER_DB_USER}
+      DB_PASS: ${ORDER_DB_PASS}
+      USER_SERVICE_URL: http://user-service:5000
+      CATALOG_SERVICE_URL: http://catalog-service:5000
+    ports:
+      - "${ORDER_PORT:-8080}:80"
+    depends_on:
+      order-db:
+        condition: service_healthy
+      user-service:
+        condition: service_healthy
+      catalog-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks: [order-net, library-net]
+    restart: unless-stopped
+
+networks:
+  # Service-to-service traffic. Databases are not attached, so a service can only
+  # reach another service's data through that service's API.
+  library-net:
+    name: library-net
+  catalog-net:
+  user-net:
+  order-net:
+
+volumes:
+  catalog-db-data:
+  user-db-data:
+  order-db-data:
