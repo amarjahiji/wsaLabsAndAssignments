@@ -1,0 +1,125 @@
+services:
+  # ---------- Catalog: Flask + PostgreSQL ----------
+  catalog-db:
+    image: postgres:16
+    container_name: catalog-db
+    environment:
+      POSTGRES_DB: catalog_db
+      POSTGRES_USER: catalog_user
+      POSTGRES_PASSWORD: catalog_pass
+    volumes:
+      - catalog-data:/var/lib/postgresql/data
+      - ./catalog-service/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catalog_user -d catalog_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [library-net]
+
+  catalog-service:
+    build: ./catalog-service
+    container_name: catalog-service
+    environment:
+      DB_HOST: catalog-db
+      DB_NAME: catalog_db
+      DB_USER: catalog_user
+      DB_PASS: catalog_pass
+    ports:
+      - "5001:5000"
+    depends_on:
+      catalog-db:
+        condition: service_healthy
+    networks: [library-net]
+
+  # ---------- Users: Flask + PostgreSQL (separate instance) ----------
+  user-db:
+    image: postgres:16
+    container_name: user-db
+    environment:
+      POSTGRES_DB: users_db
+      POSTGRES_USER: user_user
+      POSTGRES_PASSWORD: user_pass
+    volumes:
+      - user-data:/var/lib/postgresql/data
+      - ./user-service/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user_user -d users_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [library-net]
+
+  user-service:
+    build: ./user-service
+    container_name: user-service
+    environment:
+      DB_HOST: user-db
+      DB_NAME: users_db
+      DB_USER: user_user
+      DB_PASS: user_pass
+    ports:
+      - "5002:5000"
+    depends_on:
+      user-db:
+        condition: service_healthy
+    networks: [library-net]
+
+  # ---------- Orders: PHP + MySQL ----------
+  order-db:
+    image: mysql:8.0
+    container_name: order-db
+    environment:
+      MYSQL_DATABASE: orders_db
+      MYSQL_USER: order_user
+      MYSQL_PASSWORD: order_pass
+      MYSQL_ROOT_PASSWORD: order_root_pass
+    volumes:
+      - order-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-porder_root_pass"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [library-net]
+
+  order-service:
+    build: ./order-service
+    container_name: order-service
+    environment:
+      DB_HOST: order-db
+      DB_NAME: orders_db
+      DB_USER: order_user
+      DB_PASS: order_pass
+    ports:
+      - "5003:80"
+    depends_on:
+      order-db:
+        condition: service_healthy
+    networks: [library-net]
+
+  mcp-service:
+    build: ./mcp-service
+    container_name: mcp-service
+    environment:
+      CATALOG_URL: http://catalog-service:5000
+      USER_URL: http://user-service:5000
+      ORDER_URL: http://order-service:80
+      MCP_TRANSPORT: streamable-http
+      MCP_PORT: 8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      - catalog-service
+      - user-service
+      - order-service
+    networks:
+      - library-net
+networks:
+  library-net:
+    driver: bridge
+
+volumes:
+  catalog-data:
+  user-data:
+  order-data:
