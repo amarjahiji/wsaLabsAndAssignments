@@ -1,0 +1,17 @@
+services:
+  api:
+    build: ./api
+    ports:
+      - "127.0.0.1:5001:5000"
+    volumes:
+      - graphql-data:/app/data
+
+  web:
+    build: ./web
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - api
+
+volumes:
+  graphql-data:

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Students and Courses</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h2>Students</h2>
+  <form id="studentForm">
+    <input id="studentName" placeholder="Name" required>
+    <input id="studentEmail" type="email" placeholder="Email" required>
+    <button id="studentButton">Add student</button>
+    <button id="cancelButton" type="button" hidden>Cancel</button>
+  </form>
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Email</th><th>Courses</th><th></th></tr>
+    </thead>
+    <tbody id="studentList"></tbody>
+  </table>
+  <h2>Courses</h2>
+  <form id="courseForm">
+    <input id="courseName" placeholder="Course name" required>
+    <button id="courseButton">Add course</button>
+    <button id="cancelCourseButton" type="button" hidden>Cancel</button>
+  </form>
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Name</th><th></th></tr>
+    </thead>
+    <tbody id="courseList"></tbody>
+  </table>
+  <h2>Enrollment</h2>
+  <form id="enrollForm">
+    <select id="studentSelect" required></select>
+    <select id="courseSelect" required></select>
+    <button>Enroll</button>
+    <button id="unenrollButton">Unenroll</button>
+  </form>
+  <h2>Search Students</h2>
+  <form id="searchIdForm">
+    <input id="searchId" type="number" min="1" placeholder="Student ID" required>
+    <button>Search by ID</button>
+  </form>
+  <form id="searchNameForm">
+    <input id="searchName" placeholder="Student name" required>
+    <button>Search by name</button>
+  </form>
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Email</th><th>Courses</th></tr>
+    </thead>
+    <tbody id="studentResults"></tbody>
+  </table>
+  <h2>Search Courses</h2>
+  <form id="searchCourseForm">
+    <input id="searchCourseName" placeholder="Course name" required>
+    <button>Search by name</button>
+  </form>
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Students</th></tr>
+    </thead>
+    <tbody id="courseResults"></tbody>
+  </table>
+  <script src="script.js"></script>
+</body>
+</html>

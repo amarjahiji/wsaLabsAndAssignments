@@ -1,0 +1,4 @@
+body { font-family: sans-serif; margin: 2rem; }
+table { border-collapse: collapse; margin-top: 1rem; }
+th, td { border: 1px solid #ccc; padding: 4px 8px; text-align: left; }
+form + form { margin-top: 0.5rem; }
